@@ -212,6 +212,9 @@ body.admin .foot .li{display:none}
 .bmt{border-top:1px solid var(--bd);padding-top:8px;margin-top:2px}
 .bmt div{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:var(--mut)}
 .bmt div b{color:var(--tx);font-weight:600}.bmt div.big b{color:var(--tx);font-size:17px}
+.dlrow{display:flex;gap:8px;margin:10px 0 4px}
+.dlrow button{flex:1;background:var(--pill);color:var(--pillt);border:0;border-radius:24px;padding:14px;font-weight:500;font-size:15px}
+.dlrow button:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -405,7 +408,62 @@ function vMatches(){
   return h+out;
 }
 
-function vTable(){return "<div class='box'>"+tblHTML(true)+"</div>"+"<div class='note' style='margin:6px 2px 0'>Sorted by points, then goal difference, then goals scored. Tap a team to see its matches and form.</div>"}
+function vTable(){return "<div class='box'>"+tblHTML(true)+"</div>"+dlButtons()+"<div class='note' style='margin:6px 2px 0'>Sorted by points, then goal difference, then goals scored. Tap a team to see its matches and form.</div>"}
+
+/* ---------- table as a shareable image (PNG) ---------- */
+function canShareImg(){try{return typeof navigator.canShare==="function"&&navigator.canShare({files:[new File([""],"t.png",{type:"image/png"})]})}catch(e){return false}}
+function dlButtons(){return "<div class='dlrow'><button data-dl='save'>Download image</button>"+(canShareImg()?"<button data-dl='share'>Share</button>":"")+"</div>"}
+function tableImage(cb){
+  var T=table(),n=T.length,W=1240,rh=84,top=170,H=top+60+rh*n+110,sc=2;
+  var c=document.createElement("canvas");c.width=W*sc;c.height=H*sc;
+  var g=c.getContext("2d");g.scale(sc,sc);
+  var FF='"Google Sans",Roboto,"Segoe UI",Helvetica,Arial,sans-serif';
+  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  function tx(t,x,y,sz,col,wt,al){g.font=(wt||400)+" "+sz+"px "+FF;g.fillStyle=col;g.textAlign=al||"center";g.textBaseline="middle";g.fillText(t,x,y)}
+  function dot(x,y,r,col){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()}
+  function fit(t,max,sz){g.font="700 "+sz+"px "+FF;if(g.measureText(t).width<=max)return t;while(t.length>1&&g.measureText(t+"\u2026").width>max)t=t.slice(0,-1);return t+"\u2026"}
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);
+  g.fillStyle="#f3f4f6";rr(20,20,W-40,H-40,30);g.fill();
+  tx("DLS CHAMPIONS LEAGUE",W/2,70,42,"#111",700);
+  var ds="";try{ds=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Africa/Nairobi"})}catch(e){}
+  tx("Matchday "+curMd()+" of "+rounds().length+(ds?"  \u00b7  "+ds:""),W/2,115,22,"#666",400);
+  var cols={P:520,W:570,D:620,L:670,Pts:740,GF:810,GA:870,GD:930,Form:1090};
+  var y=top;
+  tx("#",50,y+25,20,"#666",700);tx("Team",100,y+25,20,"#666",700,"left");
+  Object.keys(cols).forEach(function(k){tx(k,cols[k],y+25,20,"#666",700)});
+  y+=60;
+  var FC={W:"#188038",D:"#80868b",L:"#d93025"};
+  T.forEach(function(x,i){
+    g.fillStyle="#dcdfe3";g.fillRect(40,y,W-80,2);
+    var cy=y+rh/2,ab=abbr(nm(x.i));
+    tx(String(i+1),50,cy,24,"#111",700);
+    dot(101,cy,26,PAL[x.i%7]);tx(ab,101,cy,ab.length>2?15:17,"#fff",700);
+    tx(fit(nm(x.i),340,20),140,cy,20,"#111",700,"left");
+    [["P",x.p],["W",x.w],["D",x.d],["L",x.l],["GF",x.gf],["GA",x.ga],["GD",(x.gd>0?"+":"")+x.gd]].forEach(function(a){tx(String(a[1]),cols[a[0]],cy,24,"#111",700)});
+    dot(cols.Pts,cy,24,"#000");tx(String(x.pts),cols.Pts,cy,24,"#fff",700);
+    var f=x.f.slice(-5),x0=cols.Form-(f.length-1)*19;
+    f.forEach(function(r,j){dot(x0+j*38,cy,15,FC[r]);tx(r,x0+j*38,cy,16,"#fff",700)});
+    y+=rh;
+  });
+  tx("Sorted by points, then goal difference, then goals scored.",50,y+30,18,"#555",400,"left");
+  tx("All times are in East Africa Time.",50,y+58,18,"#555",400,"left");
+  c.toBlob(cb,"image/png");
+}
+function tableAction(mode,btn){
+  if(btn.disabled)return;btn.disabled=true;var lbl=btn.textContent;btn.textContent="Preparing...";
+  function done(){btn.disabled=false;btn.textContent=lbl}
+  try{tableImage(function(b){
+    if(!b){done();alert("Could not create the image on this device.");return}
+    var f=new File([b],"league-table.png",{type:"image/png"});
+    if(mode==="share"){
+      navigator.share({files:[f],title:"League table"}).then(done,done);return;
+    }
+    var u=URL.createObjectURL(b),a=document.createElement("a");
+    a.href=u;a.download="league-table.png";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);done();
+  })}catch(e){done();alert("Could not create the image on this device.")}
+}
+document.getElementById("view").addEventListener("click",function(e){var d=e.target.closest("[data-dl]");if(d)tableAction(d.getAttribute("data-dl"),d)});
 
 function vTeam(i){
   var T=table(),pos=0,x=null;T.forEach(function(r,n){if(r.i===i){pos=n+1;x=r}});
