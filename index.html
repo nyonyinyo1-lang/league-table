@@ -34,7 +34,7 @@ h2.sec{font-size:20px;font-weight:500;margin:20px 0 14px}
 .tz{font-size:11px;color:var(--mut);padding:4px 2px 14px;border-bottom:1px solid var(--bd);margin-bottom:8px}
 
 /* match card */
-.mc{display:grid;grid-template-columns:1fr 104px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px 14px 18px;margin-bottom:12px}
+.mc[data-mk],.rc[data-mk]{cursor:pointer}.mc{display:grid;grid-template-columns:1fr 104px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px 14px 18px;margin-bottom:12px}
 .pg{margin-bottom:12px}.pg .mc{margin-bottom:6px}
 .agg{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 18px;font-size:13px;color:var(--mut)}
 .agg b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -528,7 +528,7 @@ function formHTML(a){a=a.slice(-5);var h="",i;for(i=a.length;i<5;i++)h+="<b clas
 function card(m,f){
   var pl=played(m.k),r=S.res[m.k]||["",""],h=+r[0],a=+r[1],tv=S.times[m.k]||"",dv=fmtShort(S.dates[m.ri]||"");
   function side(t,sc,win,lose){
-    return "<div class='sd"+(lose?" lo":"")+(f===t?" me":"")+"'><a class='tm' href='#team-"+t+"'>"+badge(t)+"<span class='nm'>"+esc(nm(t))+"</span></a><span class='sc'>"+(pl?sc:"")+"</span><span class='mk'>"+(win?"<s></s>":"")+"</span></div>";
+    return "<div class='sd"+(lose?" lo":"")+(f===t?" me":"")+"'><span class='tm'>"+badge(t)+"<span class='nm'>"+esc(nm(t))+"</span></span><span class='sc'>"+(pl?sc:"")+"</span><span class='mk'>"+(win?"<s></s>":"")+"</span></div>";
   }
   var st=pl?"<b>FT</b><span>"+esc(dv)+"</span>":"<b>"+(tv?esc(tv):"TBC")+"</b><span>"+esc(dv||"Date TBC")+"</span>";
   if(S.legs===2&&m.lg)st+="<small>Leg "+m.lg+" of 2</small>";
@@ -536,7 +536,7 @@ function card(m,f){
     if(pl){var mine=f===m.h?h-a:a-h,c=mine>0?"W":mine<0?"L":"D";st+="<u class='"+c+"'>"+c+"</u>"}
     st+="<small>"+(f===m.h?"Home":"Away")+"</small>";
   }
-  return "<div class='mc'><div class='ts'>"+side(m.h,h,pl&&h>a,pl&&h<a)+side(m.a,a,pl&&a>h,pl&&a<h)+"</div><div class='st'>"+st+"</div></div>";
+  return "<div class='mc' data-mk='"+m.k+"' role='link' tabindex='0'><div class='ts'>"+side(m.h,h,pl&&h>a,pl&&h<a)+side(m.a,a,pl&&a>h,pl&&a<h)+"</div><div class='st'>"+st+"</div></div>";
 }
 
 function aggHTML(pk){
@@ -679,7 +679,7 @@ function resCard(m,f){
   hh=+r[0],aa=+r[1],hw=pl&&hh>aa,aw=pl&&aa>hh,
   meta="DLS Champions League \u00b7 "+(d?fmtShort(d)+(t?", "+t:""):(pl?"Full time":"Date TBC")),
   out=pl?(hw||aw?((hw&&f===m.h)||(aw&&f===m.a)?"Win":"Defeat"):"Draw"):"";
-  return "<div class='rc'><div class='rcm'>"+esc(meta)+"</div><div class='rct'><div class='rct1'>"+bigBadge(m.h,hw)+
+  return "<div class='rc' data-mk='"+m.k+"'><div class='rcm'>"+esc(meta)+"</div><div class='rct'><div class='rct1'>"+bigBadge(m.h,hw)+
     (pl?"<div class='rcv'>"+hh+" \u2013 "+aa+"</div>":"<div class='rcv vs'>vs</div>")+bigBadge(m.a,aw)+"</div>"+
     "<div class='rct2'><div class='rcn"+(f===m.h?" me":"")+(hw?" win":"")+"'>"+esc(nm(m.h))+(pl?scLines(m.k,"h"):"")+"</div><div class='rcn n2"+(f===m.a?" me":"")+(aw?" win":"")+"'>"+esc(nm(m.a))+(pl?scLines(m.k,"a"):"")+"</div></div></div>"+
     "<span class='rcp'>"+(pl?TICK+"Full time"+(f!=null?" \u00b7 "+out:""):"Upcoming")+(S.legs===2&&m.lg?" \u00b7 Leg "+m.lg+" of 2":"")+"</span></div>";
@@ -759,17 +759,30 @@ function vTeam(i){
   return h;
 }
 
+function vMatch(k){
+  var m=fxList().filter(function(x){return x.k===k})[0];
+  var h="<div class='tph'><div><h1>Match details</h1><div class='tps2'>"+(m?"Matchday "+(m.ri+1):"")+"</div></div><button data-back='1'>"+BACK+"Back</button></div>";
+  if(!m)return h+"<p class='empty'>Match not found.</p>";
+  h+=resCard(m,null)+
+    "<div class='flt' style='margin-top:4px'><button data-go='team-"+m.h+"'>"+esc(nm(m.h))+"</button><button data-go='team-"+m.a+"'>"+esc(nm(m.a))+"</button></div>";
+  if(S.legs===2){
+    var o=fxList().filter(function(x){return x.pk===m.pk&&x.k!==m.k})[0];
+    if(o)h+="<h2 class='tps'>Other leg</h2>"+card(o)+aggHTML(m.pk);
+  }
+  return h;
+}
+
 function renderView(){
   _st=null;_fx=null;_gc={};
-  var isT=cur.v==="team",v=document.getElementById("view");
+  var isM=cur.v==="match",isT=cur.v==="team",v=document.getElementById("view");
   if(isT&&S.ids.indexOf(cur.i)<0){cur={v:"table"};isT=false;if(location.hash!=="#table")history.replaceState(null,"","#table")}
-  document.getElementById("hd").hidden=isT||cur.v==="admin";
+  document.getElementById("hd").hidden=isT||isM||cur.v==="admin";
   document.getElementById("adminextra").hidden=!(admin&&cur.v==="admin");
-  document.getElementById("chips").hidden=isT;
+  document.getElementById("chips").hidden=isT||isM;
   document.getElementById("sub").textContent="Matchday "+curMd()+" of "+rounds().length;
   Array.prototype.forEach.call(document.querySelectorAll("#chips a"),function(a){
     if(a.getAttribute("data-v")===cur.v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  v.innerHTML=cur.v==="admin"?vAdmin():cur.v==="scorers"?vScorers():cur.v==="predict"?vPredict():cur.v==="matches"?vMatches():cur.v==="table"?vTable():isT?vTeam(cur.i):vOverview();
+  v.innerHTML=cur.v==="admin"?vAdmin():cur.v==="scorers"?vScorers():cur.v==="predict"?vPredict():cur.v==="matches"?vMatches():cur.v==="table"?vTable():isM?vMatch(cur.k):isT?vTeam(cur.i):vOverview();
   if(cur.v==="predict")pSync();
   drawSlip();
   document.title=(isT?nm(cur.i)+" | ":"")+"DLS Champions League";
@@ -1073,9 +1086,9 @@ return h+"<div style='height:170px'></div>"}
 
 /* ---------- routing: #overview  #matches  #table  #team-0 ... ---------- */
 function route(){
-  var h=location.hash.replace("#",""),m=/^team-(\d+)$/.exec(h);
+  var h=location.hash.replace("#",""),m=/^team-(\d+)$/.exec(h),mm=/^match-([\d-]+)$/.exec(h);
   if(m&&!(cur.v==="team"&&cur.i===+m[1])){tt="ov";h2=null}
-  cur=m?{v:"team",i:+m[1]}:{v:(h==="matches"||h==="table"||h==="predict"||(h==="admin"&&admin)||h==="scorers")?h:"overview"};
+  cur=mm?{v:"match",k:mm[1]}:m?{v:"team",i:+m[1]}:{v:(h==="matches"||h==="table"||h==="predict"||(h==="admin"&&admin)||h==="scorers")?h:"overview"};
   renderView();window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",function(){navCount++;route()});
@@ -1084,9 +1097,12 @@ document.getElementById("view").addEventListener("click",function(e){
   var hg=e.target.closest("[data-h2go]");if(hg&&cur.v==="team"){h2=+hg.getAttribute("data-h2go");tt="st";renderView();window.scrollTo(0,0);var he=document.getElementById("h2h");if(he)he.scrollIntoView();return}
   var tb=e.target.closest("[data-tt]");if(tb&&cur.v==="team"){tt=tb.getAttribute("data-tt");renderView();window.scrollTo(0,0);var nv=document.querySelector(".tpt"),ac=nv&&nv.querySelector("[aria-current]");if(ac)nv.scrollLeft=ac.offsetLeft-20;return}
   var f=e.target.closest("[data-mf]");if(f){mf=f.getAttribute("data-mf");renderView();return}
+  var mk=e.target.closest("[data-mk]");if(mk&&!e.target.closest("a,button")){location.hash="match-"+mk.getAttribute("data-mk");return}
+  var gb=e.target.closest("[data-go]");if(gb&&cur.v==="match"){location.hash=gb.getAttribute("data-go");return}
   var tr=e.target.closest("tr[data-team]");if(tr&&!e.target.closest("a"))location.hash="team-"+tr.getAttribute("data-team");
 });
 
+document.getElementById("view").addEventListener("keydown",function(e){if(e.key!=="Enter")return;var mk=e.target.closest&&e.target.closest(".mc[data-mk]");if(mk)location.hash="match-"+mk.getAttribute("data-mk")});
 document.getElementById("view").addEventListener("change",function(e){var t=e.target;
   if(cur.v==="team"&&t.getAttribute&&t.getAttribute("data-h2")){h2=+t.value;renderView();var he=document.getElementById("h2h");if(he)he.scrollIntoView()}});
 
