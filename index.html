@@ -200,7 +200,7 @@ body.admin .foot .li{display:none}
 .bt .d{font-size:14px;color:var(--mut)}
 .bt .w{font-size:13px;color:var(--mut)}.bt .w b{color:var(--tx);font-weight:600}
 .bt .sx{font-size:14px;font-weight:500}
-.sx.open{color:#b06000}.sx.won{color:#188038}.sx.lost{color:var(--L)}.sx.void{color:var(--mut)}
+.sx.open{color:var(--D)}.sx.won{color:var(--W)}.sx.lost{color:var(--L)}.sx.void{color:var(--D)}
 #bmodal{position:fixed;inset:0;z-index:60;background:rgba(32,33,36,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #bmodal[hidden]{display:none}
 .bmc{width:100%;max-width:420px;max-height:84vh;overflow:auto;background:#fff;color:var(--tx);border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.25);border:1px solid var(--bd)}
@@ -210,7 +210,7 @@ body.admin .foot .li{display:none}
 .bmm{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding-bottom:10px}
 .bms{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--bd);font-size:14px}
 .bms small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}
-.bms i{font-style:normal;white-space:nowrap;text-align:right}.bms i b{display:block;color:var(--pillt);font-weight:600}
+.bms i{font-style:normal;white-space:nowrap;text-align:right}.bms i b{display:block;font-weight:600}.bms i b.W{color:var(--W)}.bms i b.L{color:var(--L)}.bms i b.P,.bms i b.V{color:var(--D)}
 .bmt{border-top:1px solid var(--bd);padding-top:8px;margin-top:2px}
 .bmt div{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;color:var(--mut)}
 .bmt div b{color:var(--tx);font-weight:600}.bmt div.big b{color:var(--tx);font-size:17px}
@@ -678,7 +678,7 @@ for(i=0;i<P.bets.length;i++)if(P.bets[i].code===code)b=P.bets[i];
 if(!b)return;n=betNums(b);
 h="<div class='bmc'><div class='bmh'><b>#"+esc(b.code)+"</b><button class='bmx' data-bclose='1' aria-label='Close'>&times;</button></div>"+
 "<div class='bmm'><span>"+fmtDT(b.t)+"</span><span class='sx "+n.s.st+"'>"+ST[n.s.st]+"</span></div>"+
-b.sels.map(function(x,k){var r=n.s.rs[k];return "<div class='bms'><span><small>"+esc(x.mt)+" &middot; "+esc(x.mkn)+"</small><b>"+esc(x.pn)+"</b></span><i>@ "+x.odds.toFixed(2)+"<b>"+(r==="W"?"Won":r==="L"?"Lost":r==="V"?"Void":"Pending")+"</b></i></div>"}).join("")+
+b.sels.map(function(x,k){var r=n.s.rs[k];return "<div class='bms'><span><small>"+esc(x.mt)+" &middot; "+esc(x.mkn)+"</small><b>"+esc(x.pn)+"</b></span><i>@ "+x.odds.toFixed(2)+"<b class='"+(r==="W"||r==="L"||r==="V"?r:"P")+"'>"+(r==="W"?"Won":r==="L"?"Lost":r==="V"?"Void":"Pending")+"</b></i></div>"}).join("")+
 "<div class='bmt'><div><span>Type</span><b>"+(b.sels.length>1?"Accumulator ("+b.sels.length+")":"Single")+"</b></div>"+
 "<div><span>Total odds</span><b>"+n.pr.toFixed(2)+"</b></div>"+
 "<div><span>Stake</span><b>"+KSH(b.stake)+"</b></div>"+
