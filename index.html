@@ -441,7 +441,7 @@ button.more{border:0;font:inherit;font-weight:500}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, collection, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, collection, onSnapshot, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ====== 1. PASTE YOUR FIREBASE WEB CONFIG HERE ====== */
@@ -1109,7 +1109,7 @@ document.getElementById("view").addEventListener("change",function(e){var t=e.ta
 /* ---------- admin dashboard ---------- */
 var ad={f:"todo",q:"",dr:{},sd:{},so:{}};
 function adShort(v){if(!v)return "No date";try{return new Date(v+"T00:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}catch(e){return v}}
-function adDraft(m){if(ad.dr[m.k])return ad.dr[m.k];var r=S.res[m.k];return played(m.k)?[String(+r[0]),String(+r[1])]:["0","0"]}
+function adDraft(m){if(ad.dr[m.k])return ad.dr[m.k];var r=S.res[m.k];return played(m.k)?[String(+r[0]),String(+r[1])]:["",""]}
 function adSd(m){if(ad.sd[m.k])return ad.sd[m.k];var o=S.sc[m.k];return {h:JSON.parse(JSON.stringify(o&&o.h||[])),a:JSON.parse(JSON.stringify(o&&o.a||[]))}}
 function scEd(m){
   var sd=adSd(m);
@@ -1119,7 +1119,7 @@ function scEd(m){
     "<button class='sca' data-ad='sca' data-t='"+t+"'>+ Add scorer</button>"}).join("")+"</details>"}
 function adCard(m,ri){
   var d=adDraft(m),pl=isPl(m),t=S.times[m.k]||"",dt=S.dates[ri]||"";
-  function row(i,id){return "<div class='amr'>"+badge(id)+"<span class='amn'>"+esc(nm(id))+"</span><div class='stp'><button data-ad='dec' data-s='"+i+"' aria-label='Minus one goal'>&minus;</button><input class='sc' type='number' inputmode='numeric' min='0' data-s='"+i+"' value='"+esc(d[i])+"' aria-label='"+esc(nm(id))+" goals'><button data-ad='inc' data-s='"+i+"' aria-label='Plus one goal'>+</button></div></div>"}
+  function row(i,id){return "<div class='amr'>"+badge(id)+"<span class='amn'>"+esc(nm(id))+"</span><div class='stp'><button data-ad='dec' data-s='"+i+"' aria-label='Minus one goal'>&minus;</button><input class='sc' type='number' inputmode='numeric' min='0' placeholder='0' data-s='"+i+"' value='"+esc(d[i])+"' aria-label='"+esc(nm(id))+" goals'><button data-ad='inc' data-s='"+i+"' aria-label='Plus one goal'>+</button></div></div>"}
   return "<div class='am"+(pl?" pl":"")+"' data-k='"+m.k+"'>"+
   "<div class='amh'><span>"+(S.legs===2?"Leg "+m.lg+" &middot; ":"")+esc(adShort(dt))+(t?" &middot; "+esc(t):"")+"</span><span class='amp'>"+(pl?"Played":"Not played")+"</span></div>"+
   row(0,m.h)+row(1,m.a)+scEd(m)+
@@ -1168,7 +1168,8 @@ function vAdmin(){
       var si=+b.getAttribute("data-s");F=FX();m=F[k];
       var d=ad.dr[k]||(ad.dr[k]=adDraft(m).slice());
       d[si]=String(Math.max(0,(+d[si]||0)+(a==="inc"?1:-1)));
-      card.querySelector("input.sc[data-s='"+si+"']").value=d[si];return}
+      card.querySelector("input.sc[data-s='"+si+"']").value=d[si];
+      var oi=1-si;if(d[oi]===""||d[oi]==null){d[oi]="0";card.querySelector("input.sc[data-s='"+oi+"']").value="0"}return}
     if(a==="sci"||a==="scd"||a==="scx"||a==="sca"){
       var mm2=FX()[k],sd2=ad.sd[k]||(ad.sd[k]=adSd(mm2)),tt2=b.getAttribute("data-t"),jj=+b.getAttribute("data-j");
       if(a==="sca"){sd2[tt2].push(["",1]);ad.so[k]=true;renderView();return}
@@ -1176,7 +1177,9 @@ function vAdmin(){
       var rw=sd2[tt2][jj];rw[1]=Math.max(1,(+rw[1]||1)+(a==="sci"?1:-1));
       var vb=card.querySelector(".scv[data-t='"+tt2+"'][data-j='"+jj+"']");if(vb)vb.textContent=rw[1];return}
     if(a==="save"){
-      var dd=ad.dr[k]||adDraft(FX()[k]),mm=FX()[k],sa=Math.max(0,Math.floor(+dd[0]||0)),sb=Math.max(0,Math.floor(+dd[1]||0)),sd=adSd(mm),cl={h:[],a:[]},sm={h:0,a:0};
+      var dd=ad.dr[k]||adDraft(FX()[k]),mm=FX()[k];
+      if(dd[0]===""||dd[1]===""||dd[0]==null||dd[1]==null){alert("Enter both scores first.");return}
+      var sa=Math.max(0,Math.floor(+dd[0]||0)),sb=Math.max(0,Math.floor(+dd[1]||0)),sd=adSd(mm),cl={h:[],a:[]},sm={h:0,a:0};
       ["h","a"].forEach(function(t){sd[t].forEach(function(r){var n=String(r[0]).trim(),g=Math.max(0,Math.floor(+r[1]||0));if(n&&g>0){cl[t].push([n,g]);sm[t]+=g}})});
       if(sm.h>sa){alert("Scorers for "+nm(mm.h)+" add up to "+sm.h+" but the score is "+sa+". Fix the scorers or the score.");return}
       if(sm.a>sb){alert("Scorers for "+nm(mm.a)+" add up to "+sm.a+" but the score is "+sb+". Fix the scorers or the score.");return}
@@ -1246,12 +1249,36 @@ clearTimeout(tm);armed=false;rb.textContent="Reset scores, dates and times";S.re
 
 /* Publish: save to Firestore. Viewers update live. */
 var pubBusy=false,pubAgain=false;
+var BASE=null;
+function cp(o){return JSON.parse(JSON.stringify(o))}
+/* Apply only what THIS device changed (local vs BASE) on top of what is stored now. */
+function mergeState(remote,base,local){
+  var out=remote&&Array.isArray(remote.names)?cp(remote):cp(base),f;
+  ["res","dates","times","rt","sc"].forEach(function(f){
+    var r=out[f]=out[f]||{},b=base[f]||{},l=local[f]||{},seen={},k;
+    Object.keys(b).concat(Object.keys(l)).forEach(function(k){
+      if(seen[k])return;seen[k]=1;
+      if(JSON.stringify(b[k])===JSON.stringify(l[k]))return;
+      if(k in l)r[k]=l[k];else delete r[k]})});
+  ["names","ids","nid","legs"].forEach(function(f){
+    if(JSON.stringify(base[f])!==JSON.stringify(local[f]))out[f]=cp(local[f])});
+  return out}
+var pubBusy=false,pubAgain=false;
 async function doPublish(okMsg){
   if(pubBusy){pubAgain=true;return}
   pubBusy=true;pub.disabled=true;msg.textContent="Publishing...";
   try{
-    await setDoc(ref,{data:JSON.stringify(S),updatedAt:serverTimestamp()});
-    unsaved=pubAgain;msg.textContent=okMsg||"Published.";
+    var base=BASE||cp(DEFAULT),local=cp(S);
+    var merged=await runTransaction(db,async function(tx){
+      var snap=await tx.get(ref),remote=null;
+      if(snap.exists()){try{remote=JSON.parse(snap.data().data)}catch(e){}}
+      var m=mergeState(remote,base,local);
+      tx.set(ref,{data:JSON.stringify(m),updatedAt:serverTimestamp()});
+      return m});
+    BASE=cp(merged);
+    unsaved=pubAgain;
+    if(!pubAgain){load(cp(merged));drawAll()}
+    msg.textContent=okMsg||"Published.";
   }catch(e){
     msg.textContent=e&&e.code==="permission-denied"?"You do not have permission to publish.":"Could not publish. Check your connection and try again.";
   }
@@ -1263,7 +1290,7 @@ pub.onclick=function(){doPublish("Published.")};
 /* Live updates for everyone. Admin's unpublished edits are never overwritten. */
 onSnapshot(ref, function(snap){
   if(!snap.exists() || (admin && unsaved)) return;
-  try{ load(JSON.parse(snap.data().data)); drawAll(); }catch(e){}
+  try{ load(JSON.parse(snap.data().data)); BASE=cp(S); drawAll(); }catch(e){}
 }, function(){});
 
 
