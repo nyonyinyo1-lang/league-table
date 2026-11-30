@@ -462,6 +462,75 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff}
 ::selection{background:#cfe0ff}
 ::-webkit-scrollbar{height:6px}::-webkit-scrollbar-thumb{background:#cdd6e8;border-radius:6px}
 @media (prefers-reduced-motion:reduce){.gb::after,.fm b:last-of-type{animation:none}}
+
+/* ===== beauty update 3 ===== */
+.chips a{display:inline-flex;align-items:center;gap:6px}
+.chips a svg{width:18px;height:18px;flex:none}
+@media(max-width:720px){
+ body:not([data-v=predict]) main{padding-bottom:104px}
+ body:not([data-v=predict]) .chips{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;z-index:50;gap:0;justify-content:space-around;overflow:visible;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);border-top:1px solid var(--bd);box-shadow:0 -8px 24px rgba(16,24,40,.09)}
+ body:not([data-v=predict]) .chips a{flex:1;min-width:0;flex-direction:column;gap:3px;padding:6px 2px;border-radius:14px;background:none;box-shadow:none;font-size:11px;font-weight:500;color:var(--dim)}
+ body:not([data-v=predict]) .chips a svg{width:23px;height:23px;transition:transform .2s}
+ body:not([data-v=predict]) .chips a[aria-current=page]{background:none;box-shadow:none;color:var(--blue);font-weight:700}
+ body:not([data-v=predict]) .chips a[aria-current=page] svg{transform:translateY(-2px) scale(1.15)}
+ body:not([data-v=predict]) .chips a[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:3px;background:var(--grad)}
+}
+body:not(.admin) .chips a.adminonly{display:none!important}
+/* result strip */
+.mc{position:relative;overflow:hidden;padding-left:24px}
+.mc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#cbd5e6}
+.mc.rs-W::before{background:var(--W)}.mc.rs-D::before{background:var(--D)}.mc.rs-L::before{background:var(--L)}
+.mc.rs-f::before{background:var(--grad)}
+.mc.rs-u::before{background:repeating-linear-gradient(#cbd5e6 0 6px,transparent 6px 10px)}
+/* big score card */
+.rc{background:linear-gradient(180deg,#eaf1ff 0,#fff 62%);border-radius:28px}
+.rcm{text-transform:uppercase;letter-spacing:.6px;font-size:11px;font-weight:700}
+.rc .bd.bg{width:74px;height:74px;box-shadow:0 0 0 3px #fff,0 8px 20px rgba(16,24,40,.22)}
+.rcv{font-size:50px;font-weight:800;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rcv.vs{font-size:22px;font-weight:700;background:none;color:var(--mut);-webkit-text-fill-color:currentColor}
+.rcp{background:var(--pill);border:0;color:var(--pillt);font-weight:700;margin-top:22px}
+/* team header in the club colour */
+.tph{--tc:#1a56c8;background:linear-gradient(135deg,var(--tc),rgba(0,0,0,.5)),var(--tc);color:#fff;border-radius:24px;padding:20px 18px;margin-top:8px;box-shadow:0 10px 26px rgba(16,24,40,.22)}
+.tph h1{color:#fff;font-weight:800;letter-spacing:-.4px}
+.tph .tps2{color:rgba(255,255,255,.85)}
+.tph button{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* streak badges */
+.sbd span{background:linear-gradient(135deg,#fff,#eaf1ff);border:1px solid #d3e0fb;box-shadow:var(--sh);font-weight:600}
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:8px 0 14px;padding:18px 10px 0;background:linear-gradient(180deg,#fff6cc,#fff);border:1px solid #f1d56a;border-radius:24px;overflow:hidden;box-shadow:0 6px 18px rgba(224,168,0,.2)}
+.pod{flex:1;max-width:120px;min-width:0;text-align:center;display:grid;justify-items:center;gap:3px}
+.pod .bd{width:54px;height:54px;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.2)}
+.pod.p1 .bd{width:68px;height:68px}
+.pod b{font-size:13px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod>span{font-size:11px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .cr{font-style:normal;font-size:22px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+.pod .pb{width:100%;margin-top:6px;border-radius:14px 14px 0 0;color:#fff;display:grid;place-items:center;align-content:center}
+.pod .pb em{font-style:normal;font-size:24px;font-weight:800;line-height:1}.pod .pb small{font-size:10px;opacity:.9}
+.pod.p1 .pb{height:96px;background:linear-gradient(180deg,#f5b800,#d98a00)}
+.pod.p2 .pb{height:72px;background:linear-gradient(180deg,#b4bdca,#8792a2)}
+.pod.p3 .pb{height:56px;background:linear-gradient(180deg,#d9955b,#b0672a)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* champion banner */
+.champ{position:relative;overflow:hidden;text-align:center;padding:20px 16px;margin:4px 0 14px;border-radius:24px;color:#3d2f00;background:linear-gradient(135deg,#fff3b0,#ffd54a 55%,#f5b800);box-shadow:0 10px 26px rgba(224,168,0,.35)}
+.champ .cr{font-style:normal;font-size:34px;display:block;animation:bob 2.4s ease-in-out infinite}
+.champ small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;opacity:.8}
+.champ .cn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 2px}.champ .cn b{font-size:22px;font-weight:800}
+.champ>span{font-size:13px;opacity:.85}
+.cf{position:absolute;inset:0;pointer-events:none}
+.cf i{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;animation:fall 3.4s linear infinite}
+.cf i:nth-child(4n+1){background:#1a56c8}.cf i:nth-child(4n+2){background:#d93025}.cf i:nth-child(4n+3){background:#188038}.cf i:nth-child(4n){background:#fff}
+.cf i:nth-child(1){left:5%;animation-delay:0s}.cf i:nth-child(2){left:11%;animation-delay:.7s}.cf i:nth-child(3){left:18%;animation-delay:1.9s}.cf i:nth-child(4){left:25%;animation-delay:.3s}
+.cf i:nth-child(5){left:32%;animation-delay:1.4s}.cf i:nth-child(6){left:39%;animation-delay:2.5s}.cf i:nth-child(7){left:46%;animation-delay:.9s}.cf i:nth-child(8){left:53%;animation-delay:2.1s}
+.cf i:nth-child(9){left:60%;animation-delay:.5s}.cf i:nth-child(10){left:67%;animation-delay:1.7s}.cf i:nth-child(11){left:74%;animation-delay:2.8s}.cf i:nth-child(12){left:81%;animation-delay:1.1s}
+.cf i:nth-child(13){left:87%;animation-delay:.2s}.cf i:nth-child(14){left:92%;animation-delay:2.3s}.cf i:nth-child(15){left:15%;animation-delay:2.9s}.cf i:nth-child(16){left:70%;animation-delay:.1s}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(190px) rotate(360deg);opacity:.2}}
+/* points race */
+.race{padding:10px 6px 4px}.race svg{width:100%;height:auto;display:block}
+/* loading skeleton */
+.sk{height:84px;border-radius:22px;margin-bottom:12px;background:linear-gradient(90deg,#e9edf6 25%,#f7f9fd 37%,#e9edf6 63%);background-size:400% 100%;animation:sk 1.3s ease infinite}
+.sk.t{height:24px;width:40%;border-radius:8px;margin-top:8px}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion:reduce){.cf i,.pod .cr,.champ .cr,.sk{animation:none}}
 </style>
 </head>
 <body>
@@ -478,12 +547,12 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff}
   <div class="sub" id="sub"></div>
 </header>
 <nav class="chips" id="chips" aria-label="League sections">
-  <a href="#admin" data-v="admin" class="adminonly">Admin</a>
-  <a href="#overview" data-v="overview">Overview</a>
-  <a href="#matches" data-v="matches">Matches</a>
-  <a href="#table" data-v="table">Table</a>
-  <a href="#scorers" data-v="scorers">Scorers</a>
-  <a href="#predict" data-v="predict">Predict</a>
+  <a href="#admin" data-v="admin" class="adminonly"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='3'/><path d='M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'/></svg><span>Admin</span></a>
+  <a href="#overview" data-v="overview"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 11l9-8 9 8v10H3z'/></svg><span>Overview</span></a>
+  <a href="#matches" data-v="matches"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='16' rx='3'/><path d='M3 10h18M8 3v4M16 3v4'/></svg><span>Matches</span></a>
+  <a href="#table" data-v="table"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M9 4v16'/></svg><span>Table</span></a>
+  <a href="#scorers" data-v="scorers"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='4'/></svg><span>Scorers</span></a>
+  <a href="#predict" data-v="predict"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg><span>Predict</span></a>
 </nav>
 
 <section id="view"></section>
@@ -612,7 +681,7 @@ function card(m,f){
     if(pl){var mine=f===m.h?h-a:a-h,c=mine>0?"W":mine<0?"L":"D";st+="<u class='"+c+"'>"+c+"</u>"}
     st+="<small>"+(f===m.h?"Home":"Away")+"</small>";
   }
-  return "<div class='mc' data-mk='"+m.k+"' role='link' tabindex='0'><div class='ts'>"+side(m.h,h,pl&&h>a,pl&&h<a)+side(m.a,a,pl&&a>h,pl&&a<h)+"</div><div class='st'>"+st+"</div></div>";
+  return "<div class='mc "+stripCls(m,f)+"' data-mk='"+m.k+"' role='link' tabindex='0'><div class='ts'>"+side(m.h,h,pl&&h>a,pl&&h<a)+side(m.a,a,pl&&a>h,pl&&a<h)+"</div><div class='st'>"+st+"</div></div>";
 }
 
 function aggHTML(pk){
@@ -670,16 +739,69 @@ function vScorers(){
   var L=scorers(),h="<h2 class='tps' style='margin-top:4px'>Top scorers</h2>";
   if(!L.length)return h+"<p class='empty'>No goals yet. Players appear here as soon as results are published.</p>";
   var t=L[0],D=defenders(),d=D[0];
-  h+="<div class='gb'>"+badge(t.team)+"<div><small>Golden Boot</small><b>"+esc(t.name)+"</b><span>"+scSub(t)+"</span></div><div class='gn'>"+t.g+"<small>goals</small></div></div>";
+  h+=(L.length>=3?podium(L):"<div class='gb'>"+badge(t.team)+"<div><small>Golden Boot</small><b>"+esc(t.name)+"</b><span>"+scSub(t)+"</span></div><div class='gn'>"+t.g+"<small>goals</small></div></div>");
   h+="<div class='box'>"+L.map(scRow).join("")+"</div>";
   h+="<h2 class='tps'>Best defence</h2><div class='gb'>"+badge(d.team)+"<div><small>Golden Glove</small><b>"+esc(d.name)+"</b><span>"+dSub(d)+"</span></div><div class='gn'>"+d.g+"<small>conceded</small></div></div>";
   h+="<div class='box'>"+D.map(dRow).join("")+"</div>";
   return h+"<p class='fnote'>Best defence is ranked by goals conceded per game, so teams with fewer games are not unfairly ahead or behind.</p>"}
+
+var loaded=false,LASTKEY="",COL={},RM=false;
+try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+var SKEL="<div class='sk t'></div><div class='sk'></div><div class='sk'></div><div class='sk'></div><div class='sk'></div>";
+function tcol(id){var k=logoKey(id);return (k&&COL[k])||PAL[id%7]}
+function computeColors(){
+  var keys=Object.keys(LOGO),left=keys.length;if(!left)return;
+  function fin(){if(--left===0)renderView()}
+  keys.forEach(function(k){var im=new Image();
+    im.onload=function(){try{var c=document.createElement("canvas");c.width=c.height=24;var g=c.getContext("2d");g.drawImage(im,0,0,24,24);
+      var d=g.getImageData(0,0,24,24).data,r=0,gg=0,b=0,w=0,i,mx,mn,sat;
+      for(i=0;i<d.length;i+=4){if(d[i+3]<200)continue;mx=Math.max(d[i],d[i+1],d[i+2]);mn=Math.min(d[i],d[i+1],d[i+2]);sat=mx-mn;if(sat<45||mx>240||mx<40)continue;r+=d[i]*sat;gg+=d[i+1]*sat;b+=d[i+2]*sat;w+=sat}
+      if(w){r/=w;gg/=w;b/=w;var lum=(.299*r+.587*gg+.114*b)/255,f=lum>.42?.42/lum:1;COL[k]="rgb("+Math.round(r*f)+","+Math.round(gg*f)+","+Math.round(b*f)+")"}}catch(e){}
+      fin()};
+    im.onerror=fin;im.src=LOGO[k]})}
+function stripCls(m,f){if(!played(m.k))return "rs-u";if(f==null)return "rs-f";var r=S.res[m.k],mine=f===m.h?r[0]-r[1]:r[1]-r[0];return mine>0?"rs-W":mine<0?"rs-L":"rs-D"}
+function podium(L){var o=[L[1],L[0],L[2]],cls=["p2","p1","p3"];
+  return "<div class='podium'>"+o.map(function(p,i){return "<div class='pod "+cls[i]+"'>"+(i===1?"<i class='cr'>\ud83d\udc51</i>":"")+badge(p.team)+"<b>"+esc(p.name)+"</b><span>"+esc(p.club||nm(p.team))+"</span><div class='pb'><em>"+p.g+"</em><small>goals</small></div></div>"}).join("")+"</div>"}
+function champBanner(){var L=fxList();if(!L.length||!L.every(isPl))return "";var T=table()[0],c="",i;for(i=0;i<16;i++)c+="<i></i>";
+  return "<div class='champ'><div class='cf'>"+c+"</div><i class='cr'>\ud83d\udc51</i><small>League champions</small><div class='cn'>"+badge(T.i)+"<b>"+esc(nm(T.i))+"</b></div><span>"+T.pts+" points \u00b7 "+T.p+" played</span></div>"}
+function raceSVG(hl){
+  var L=fxList().filter(isPl),last=-1,pts={},ri,max=3;
+  L.forEach(function(m){if(m.ri>last)last=m.ri});
+  if(last<1)return "<p class='empty'>The graph appears once two matchdays have been played.</p>";
+  S.ids.forEach(function(id){pts[id]=[0]});
+  for(ri=0;ri<=last;ri++){S.ids.forEach(function(id){pts[id].push(pts[id][ri])});
+    L.filter(function(m){return m.ri===ri}).forEach(function(m){var r=S.res[m.k],h=+r[0],a=+r[1];pts[m.h][ri+1]+=h>a?3:h===a?1:0;pts[m.a][ri+1]+=a>h?3:a===h?1:0})}
+  S.ids.forEach(function(id){max=Math.max(max,pts[id][last+1])});
+  var W=360,H=220,pl=28,pr=50,pt=12,pb=26,n=last+1,top=Math.ceil(max/3)*3;
+  function X(i){return pl+i*(W-pl-pr)/n}function Y(v){return pt+(H-pt-pb)*(1-v/top)}
+  var o="<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='Points after each matchday'>",g,ends=[];
+  for(g=0;g<=4;g++){var v=Math.round(top*g/4);o+="<line x1='"+pl+"' x2='"+(W-pr)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' stroke='#e8ebf2'/><text x='"+(pl-6)+"' y='"+(Y(v)+3)+"' font-size='9' text-anchor='end' fill='#70757a'>"+v+"</text>"}
+  var step=Math.max(1,Math.ceil(n/8));
+  for(g=0;g<=n;g+=step)o+="<text x='"+X(g)+"' y='"+(H-8)+"' font-size='9' text-anchor='middle' fill='#70757a'>"+(g?"MD"+g:"0")+"</text>";
+  var ids=S.ids.slice().sort(function(a,b){return (hl===a)-(hl===b)});
+  ids.forEach(function(id){var on=hl==null||hl===id,d=pts[id].map(function(v,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)}).join(" ");
+    o+="<path d='"+d+"' fill='none' stroke='"+tcol(id)+"' stroke-width='"+(hl===id?4:2)+"' stroke-linecap='round' stroke-linejoin='round' opacity='"+(on?1:.3)+"'/>";
+    ends.push({id:id,y:Y(pts[id][n]),on:on,p:pts[id][n]})});
+  ends.sort(function(a,b){return a.y-b.y});
+  ends.forEach(function(e,i){if(i&&e.y-ends[i-1].y<11)e.y=ends[i-1].y+11});
+  ends.forEach(function(e){o+="<circle cx='"+X(n)+"' cy='"+Y(e.p)+"' r='3' fill='"+tcol(e.id)+"' opacity='"+(e.on?1:.3)+"'/><text x='"+(X(n)+7)+"' y='"+(e.y+3)+"' font-size='10' font-weight='700' fill='"+tcol(e.id)+"' opacity='"+(e.on?1:.4)+"'>"+esc(abbr(nm(e.id)))+" "+e.p+"</text>"});
+  return "<div class='box race'>"+o+"</svg></div>"}
+function snapRows(){var p={};try{Array.prototype.forEach.call(document.querySelectorAll("#view tr[data-team]"),function(tr){p[tr.getAttribute("data-team")]=tr.getBoundingClientRect().top})}catch(e){}return {key:LASTKEY,pos:p}}
+function countUp(){var els=document.querySelectorAll("#view .ptb,#view .gl,#view .gn,#view .tsn b,#view .stg b,#view .pb em"),n=0;
+  Array.prototype.forEach.call(els,function(el){if(n++>60)return;var nd=el.firstChild;if(!nd||nd.nodeType!==3||!/^\d+$/.test(nd.nodeValue.trim()))return;
+    var to=+nd.nodeValue,t0=null;if(to<1)return;nd.nodeValue="0";
+    var st=function(ts){if(t0===null)t0=ts;var q=Math.min(1,(ts-t0)/700);nd.nodeValue=String(Math.round(to*(1-Math.pow(1-q,3))));if(q<1)requestAnimationFrame(st)};
+    requestAnimationFrame(st)})}
+function postRender(pre){
+  var key=cur.v+"|"+(cur.i==null?"":cur.i)+"|"+(cur.k||"")+"|"+tt;LASTKEY=key;if(RM)return;
+  if(!pre||pre.key!==key){countUp();return}
+  Array.prototype.forEach.call(document.querySelectorAll("#view tr[data-team]"),function(tr){var o=pre.pos[tr.getAttribute("data-team")];if(o==null)return;var d=o-tr.getBoundingClientRect().top;
+    if(Math.abs(d)>2&&tr.animate)tr.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:500,easing:"cubic-bezier(.2,.8,.2,1)"})})}
 function vOverview(){
   var L=fxList(),P=L.filter(isPl).reverse(),U=L.filter(isUp);
   var nr=Math.min(P.length,U.length?2:3),nn=Math.min(U.length,3-nr);
   var list=P.slice(0,nr).concat(U.slice(0,nn));
-  return "<h2 class='sec' style='margin-top:4px'>Matches</h2>"+pairBlock(list)+
+  return champBanner()+"<h2 class='sec' style='margin-top:4px'>Matches</h2>"+pairBlock(list)+
     "<a class='more' href='#matches'>More matches "+CHEV+"</a>"+
     "<h2 class='sec'>Table</h2><div class='box'>"+tblHTML(false)+"</div>"+
     "<a class='more' href='#table'>Full table "+CHEV+"</a>"+
@@ -702,7 +824,7 @@ function vMatches(){
   return h+out;
 }
 
-function vTable(){return "<div class='box'>"+tblHTML(true)+"</div>"+dlButtons()+"<div class='note' style='margin:6px 2px 0'>Sorted by points, then goal difference, then goals scored. Tap a team to see its matches and form.</div>"}
+function vTable(){return champBanner()+"<div class='box'>"+tblHTML(true)+"</div><h2 class='tps'>Points race</h2>"+raceSVG(null)+dlButtons()+"<div class='note' style='margin:6px 2px 0'>Sorted by points, then goal difference, then goals scored. Tap a team to see its matches and form.</div>"}
 
 /* ---------- table as a shareable image (PNG) ---------- */
 function canShareImg(){try{return typeof navigator.canShare==="function"&&navigator.canShare({files:[new File([""],"t.png",{type:"image/png"})]})}catch(e){return false}}
@@ -821,7 +943,7 @@ function vTeam(i){
       big=last||(U.length?U[0]:null),
       nxt=last?(U.length?U[0]:null):(U.length>1?U[1]:null),
       bdg=teamBadges(i,P,T,x,pos);
-  var h="<div class='tph'><div><h1>"+esc(nm(i))+"</h1><div class='tps2'>"+ord(pos)+" in DLS Champions League</div></div><button data-back='1'>"+BACK+"Back</button></div>"+
+  var h="<div class='tph' style='--tc:"+tcol(i)+"'><div><h1>"+esc(nm(i))+"</h1><div class='tps2'>"+ord(pos)+" in DLS Champions League</div></div><button data-back='1'>"+BACK+"Back</button></div>"+
     "<nav class='tpt' aria-label='Team sections'>"+TTABS.map(function(t){return "<button data-tt='"+t[0]+"'"+(tt===t[0]?" aria-current='true'":"")+">"+t[1]+"</button>"}).join("")+"</nav>";
   if(tt==="mt"){
     h+="<h2 class='tps'>Results</h2>"+(P.length?pairBlock(P.slice().reverse(),i):"<p class='empty'>No results yet.</p>")+
@@ -836,7 +958,7 @@ function vTeam(i){
     var ts=[];
     h+="<h2 class='tps'>Form</h2><div class='form'>"+ph+fa.map(function(f){return "<div class='fc'><b class='"+f.c+"'>"+f.c+"</b><span>"+f.s+"</span><small>"+esc(abbr(nm(f.o)))+"</small></div>"}).join("")+"</div><div class='fnote'>Last 5 matches, latest on the right. Score shows this team first.</div>"+
        "<h2 class='tps'>Streak badges</h2>"+(bdg.length?sbdHTML(bdg):"<p class='empty'>No streaks yet. Keep playing!</p>")+
-       "<h2 class='tps'>Season</h2><div class='stg'>"+tiles.map(function(t){return "<div><b>"+t[1]+"</b><span>"+t[0]+"</span></div>"}).join("")+"</div>"+
+       "<h2 class='tps'>Points race</h2>"+raceSVG(i)+"<h2 class='tps'>Season</h2><div class='stg'>"+tiles.map(function(t){return "<div><b>"+t[1]+"</b><span>"+t[0]+"</span></div>"}).join("")+"</div>"+
        (ts.length?"<h2 class='tps'>Top scorers</h2><div class='box'>"+ts.map(function(o,k){o.rk=k+1;return scRow(o)}).join("")+"</div>":"")+
        h2hHTML(i);
   }else{
@@ -866,18 +988,20 @@ function vMatch(k){
 }
 
 function renderView(){
-  _st=null;_fx=null;_gc={};
+  _st=null;_fx=null;_gc={};var pre=snapRows();
   var isM=cur.v==="match",isT=cur.v==="team",v=document.getElementById("view");
   if(isT&&S.ids.indexOf(cur.i)<0){cur={v:"table"};isT=false;if(location.hash!=="#table")history.replaceState(null,"","#table")}
   document.getElementById("hd").hidden=isT||isM||cur.v==="admin";
   document.getElementById("adminextra").hidden=!(admin&&cur.v==="admin");
-  document.getElementById("chips").hidden=isT||isM;
+  document.getElementById("chips").hidden=false;
   document.getElementById("sub").textContent="Matchday "+curMd()+" of "+rounds().length;
   Array.prototype.forEach.call(document.querySelectorAll("#chips a"),function(a){
     if(a.getAttribute("data-v")===cur.v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.body.setAttribute("data-v",cur.v);
+  if(!loaded&&!admin&&cur.v!=="predict"){v.innerHTML=SKEL;return}
   v.innerHTML=cur.v==="admin"?vAdmin():cur.v==="scorers"?vScorers():cur.v==="predict"?vPredict():cur.v==="matches"?vMatches():cur.v==="table"?vTable():isM?vMatch(cur.k):isT?vTeam(cur.i):vOverview();
   if(cur.v==="predict")pSync();
-  drawSlip();
+  drawSlip();postRender(pre);
   document.title=(isT?nm(cur.i)+" | ":"")+"DLS Champions League";
 }
 
@@ -1383,9 +1507,9 @@ pub.onclick=function(){doPublish("Published.")};
 
 /* Live updates for everyone. Admin's unpublished edits are never overwritten. */
 onSnapshot(ref, function(snap){
-  if(!snap.exists() || (admin && unsaved)) return;
+  var wasL=loaded;loaded=true;if(!snap.exists() || (admin && unsaved)){if(!wasL)renderView();return}
   try{ load(JSON.parse(snap.data().data)); BASE=cp(S); drawAll(); }catch(e){}
-}, function(){});
+}, function(){loaded=true;renderView()});
 
 
 /* predict page events */
@@ -1444,6 +1568,8 @@ onAuthStateChanged(auth, function(user){
 route();
 checkAdminHash();
 drawAll();
+setTimeout(function(){if(!loaded){loaded=true;renderView()}},5000);
+computeColors();
 </script>
 </body>
 </html>
