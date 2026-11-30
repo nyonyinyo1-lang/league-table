@@ -589,6 +589,41 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .jpe{margin:12px 0;padding:14px;border-radius:16px;background:#e6f4ea;color:#14602b;font-weight:700;text-align:center}
 
 .bt.jpbt{border-left:5px solid #f5b800;background:linear-gradient(90deg,#fff8d6,#fff 40%)}
+
+/* ===== champion announcement ===== */
+.trace{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #f1d56a;border-left:5px solid #f5b800;border-radius:16px;padding:12px 14px;margin:4px 0 14px;font-size:13px;line-height:1.45;color:var(--mut);box-shadow:var(--sh)}
+.trace b{color:var(--tx)}
+.champ .rp{margin-top:12px;border:0;background:#3d2f00;color:#ffe27a;border-radius:999px;padding:10px 18px;font-weight:700;font-size:13px}
+#champfx{position:fixed;inset:0;z-index:200;overflow:hidden;color:#fff;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px calc(env(safe-area-inset-bottom,0px) + 16px);background:radial-gradient(ellipse at 50% 35%,#1a3f9c 0,#0b1f55 45%,#050b22 100%);animation:cfxin .6s ease both}
+#champfx[hidden]{display:none}
+#champfx.out{animation:cfxout .35s ease forwards}
+@keyframes cfxin{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+@keyframes cfxout{to{opacity:0;transform:scale(.96)}}
+#cfxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.cfx-rays{position:absolute;left:50%;top:36%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,0,.17) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:cfxspin 40s linear infinite;pointer-events:none}
+@keyframes cfxspin{to{transform:rotate(360deg)}}
+.cfx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3;animation:cfxflash .9s .45s ease-out}
+@keyframes cfxflash{0%{opacity:.9}100%{opacity:0}}
+.cfx-in{position:relative;z-index:2;text-align:center;max-width:520px;width:100%;display:grid;justify-items:center;gap:10px}
+.cfx-kick{font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:#ffe27a;opacity:0;animation:cfxup .6s .3s ease both}
+.cfx-trophy{font-size:clamp(60px,15vh,108px);line-height:1;filter:drop-shadow(0 0 30px rgba(255,214,0,.8));opacity:0;animation:cfxpop .9s .5s cubic-bezier(.2,1.6,.4,1) both,bob 2.4s 1.5s ease-in-out infinite}
+@keyframes cfxpop{from{opacity:0;transform:scale(.2) rotate(-25deg)}to{opacity:1;transform:none}}
+@keyframes cfxup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cfx-logo{opacity:0;animation:cfxpop .9s 1s cubic-bezier(.2,1.6,.4,1) both}
+.cfx-logo .bd{width:min(34vw,26vh,150px);height:min(34vw,26vh,150px);font-size:36px;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 0 50px rgba(255,214,0,.7)}
+.cfx-logo .bd.lg{box-shadow:none;filter:drop-shadow(0 0 22px rgba(255,214,0,.75))}
+.cfx-title{margin:4px 0 0;font-size:clamp(32px,10.5vw,64px);font-weight:900;letter-spacing:2px;line-height:1.05;display:flex;justify-content:center}
+.cfx-title span{display:inline-block;opacity:0;background:linear-gradient(180deg,#fff7c2,#ffd600 55%,#e08a00);-webkit-background-clip:text;background-clip:text;color:transparent;animation:cfxlet .6s calc(1.6s + var(--i)*.09s) cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cfxlet{from{opacity:0;transform:translateY(40px) scale(.4) rotate(8deg)}to{opacity:1;transform:none}}
+.cfx-name{font-size:clamp(22px,6.5vw,34px);font-weight:800;overflow-wrap:anywhere;opacity:0;animation:cfxup .7s 2.6s ease both}
+.cfx-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;opacity:0;animation:cfxup .7s 3s ease both}
+.cfx-stats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 14px;min-width:72px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cfx-stats b{display:block;font-size:22px;font-weight:800;color:#ffe27a;font-variant-numeric:tabular-nums}
+.cfx-stats span{font-size:10px;opacity:.85;text-transform:uppercase;letter-spacing:.6px}
+.cfx-sub{font-size:13px;color:rgba(255,255,255,.8);opacity:0;animation:cfxup .7s 3.3s ease both}
+.cfx-x{margin-top:6px;border:0;border-radius:999px;padding:14px 38px;font-weight:800;font-size:15px;background:linear-gradient(135deg,#ffe27a,#f5b800);color:#3d2f00;box-shadow:0 8px 24px rgba(245,184,0,.45);opacity:0;animation:cfxup .6s 3.6s ease both}
+@media (max-height:560px){.cfx-trophy{font-size:48px}.cfx-in{gap:6px}.cfx-stats div{padding:6px 12px}.cfx-stats b{font-size:18px}}
+@media (prefers-reduced-motion:reduce){#champfx,.cfx-rays,.cfx-kick,.cfx-trophy,.cfx-logo,.cfx-title span,.cfx-name,.cfx-stats,.cfx-sub,.cfx-x{animation:none!important;opacity:1!important}.cfx-flash{display:none}}
 </style>
 </head>
 <body>
@@ -638,6 +673,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 <div class="err" id="err"></div>
 </div>
 
+<div id="champfx" hidden role="dialog" aria-modal="true" aria-label="League champions"></div>
 <div id="bmodal" hidden role="dialog" aria-modal="true" aria-label="Bet details"></div>
 <div id="pslip" hidden></div>
 </main>
@@ -758,10 +794,10 @@ function pairBlock(list,f){
 
 function PT(v){return "<td class='p'><span class='ptb'>"+v+"</span></td>"}
 function tblHTML(full,hl){
-  var T=table(),h="<div class='tw'><table class='lt'><thead><tr><th class='pos'>#</th><th class='tcol'>Team</th><th>P</th>"+(full?"<th>W</th><th>D</th><th>L</th><th class='pt'>Pts</th><th>GF</th><th>GA</th>":"")+"<th>GD</th>"+(full?"":"<th class='pt'>Pts</th>")+(full?"<th>Form</th>":"")+"</tr></thead><tbody>";
+  var CH=champion(),T=table(),h="<div class='tw'><table class='lt'><thead><tr><th class='pos'>#</th><th class='tcol'>Team</th><th>P</th>"+(full?"<th>W</th><th>D</th><th>L</th><th class='pt'>Pts</th><th>GF</th><th>GA</th>":"")+"<th>GD</th>"+(full?"":"<th class='pt'>Pts</th>")+(full?"<th>Form</th>":"")+"</tr></thead><tbody>";
   T.forEach(function(x,n){
     var z=hl===x.i?"me":"";
-    h+="<tr class='"+z+"' data-team='"+x.i+"'><td class='pos'>"+(n+1)+"</td><td class='tcol'><a href='#team-"+x.i+"'>"+badge(x.i)+"<span>"+esc(nm(x.i))+"</span></a></td><td>"+x.p+"</td>"+(full?"<td>"+x.w+"</td><td>"+x.d+"</td><td>"+x.l+"</td>"+PT(x.pts)+"<td>"+x.gf+"</td><td>"+x.ga+"</td>":"")+"<td>"+(x.gd>0?"+":"")+x.gd+"</td>"+(full?"":PT(x.pts))+(full?"<td class='fm'>"+formHTML(x.f.slice(-5))+"</td>":"")+"</tr>";
+    h+="<tr class='"+z+"' data-team='"+x.i+"'><td class='pos'>"+(n+1)+"</td><td class='tcol'><a href='#team-"+x.i+"'>"+badge(x.i)+"<span>"+esc(nm(x.i))+"</span>"+(CH&&CH.id===x.i?" \ud83d\udc51":"")+"</a></td><td>"+x.p+"</td>"+(full?"<td>"+x.w+"</td><td>"+x.d+"</td><td>"+x.l+"</td>"+PT(x.pts)+"<td>"+x.gf+"</td><td>"+x.ga+"</td>":"")+"<td>"+(x.gd>0?"+":"")+x.gd+"</td>"+(full?"":PT(x.pts))+(full?"<td class='fm'>"+formHTML(x.f.slice(-5))+"</td>":"")+"</tr>";
   });
   return h+"</tbody></table></div>";
 }
@@ -820,8 +856,88 @@ function computeColors(){
 function stripCls(m,f){if(!played(m.k))return "rs-u";if(f==null)return "rs-f";var r=S.res[m.k],mine=f===m.h?r[0]-r[1]:r[1]-r[0];return mine>0?"rs-W":mine<0?"rs-L":"rs-D"}
 function podium(L){var o=[L[1],L[0],L[2]],cls=["p2","p1","p3"];
   return "<div class='podium'>"+o.map(function(p,i){return "<div class='pod "+cls[i]+"'>"+(i===1?"<i class='cr'>\ud83d\udc51</i>":"")+badge(p.team)+"<b>"+esc(p.name)+"</b><span>"+esc(p.club||nm(p.team))+"</span><div class='pb'><em>"+p.g+"</em><small>goals</small></div></div>"}).join("")+"</div>"}
-function champBanner(){var L=fxList();if(!L.length||!L.every(isPl))return "";var T=table()[0],c="",i;for(i=0;i<16;i++)c+="<i></i>";
-  return "<div class='champ'><div class='cf'>"+c+"</div><i class='cr'>\ud83d\udc51</i><small>League champions</small><div class='cn'>"+badge(T.i)+"<b>"+esc(nm(T.i))+"</b></div><span>"+T.pts+" points \u00b7 "+T.p+" played</span></div>"}
+/* ---------- champion: found automatically from the results ---------- */
+/* Champion = table leader once (a) every match is played, (b) the leader cannot be caught even if rivals win all their remaining games, or (c) the league end date has passed (decided on games played). */
+var SEASON_END="2026-12-06T23:59:59+03:00",SEASON_END_TXT="Sunday 6 December",SEASON_KEY="2026-12";
+var CFXON=false,CFXRAF=0,CFXRS=null,champPrev=false;
+function champInfo(x,why){return {id:x.i,pts:x.pts,p:x.p,w:x.w,d:x.d,l:x.l,gd:x.gd,why:why}}
+function champion(){
+  var T=table(),L=fxList();
+  if(!T.length||!L.length||!L.some(isPl))return null;
+  var x=T[0],why="";
+  if(L.every(isPl))why="done";
+  else{
+    var rem={};S.ids.forEach(function(id){rem[id]=0});
+    L.forEach(function(m){if(isUp(m)){rem[m.h]++;rem[m.a]++}});
+    if(T.slice(1).every(function(o){return o.pts+3*rem[o.i]<x.pts}))why="clinched";
+    else if(Date.now()>Date.parse(SEASON_END))why="ended";
+  }
+  return why?champInfo(x,why):null}
+function champWhy(c){return c.why==="done"?"All matches played":c.why==="clinched"?"Title clinched \u00b7 can\u2019t be caught":c.why==="ended"?"League ended \u00b7 decided on games played":"Preview"}
+function champBanner(){var c=champion(),T=table(),i,cf="";
+  if(!c){
+    if(!T.length||!fxList().some(isPl))return "";
+    var x=T[0],y=T[1],gap=y?x.pts-y.pts:0;
+    return "<div class='trace'><span style='font-size:22px'>\ud83c\udfc6</span><div><b>Title race</b> \u00b7 "+esc(nm(x.i))+" leads"+(y?(gap?" by "+gap+" pt"+(gap===1?"":"s"):" on goal difference"):"")+". The champion is announced automatically when the title is clinched or the league ends on "+SEASON_END_TXT+".</div></div>"}
+  for(i=0;i<16;i++)cf+="<i></i>";
+  return "<div class='champ'><div class='cf'>"+cf+"</div><i class='cr'>\ud83d\udc51</i><small>League champions</small><div class='cn'>"+badge(c.id)+"<b>"+esc(nm(c.id))+"</b></div><span>"+c.pts+" points \u00b7 "+c.p+" played \u00b7 "+champWhy(c)+"</span><br><button class='rp' data-champ='replay'>\ud83c\udf89 Replay celebration</button></div>"}
+function cfxRun(tc){
+  var c=document.getElementById("cfxc");if(!c)return;
+  var g=c.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1),W=0,H=0;
+  function size(){W=window.innerWidth;H=window.innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
+  size();CFXRS=size;window.addEventListener("resize",size);
+  var cols=["#ffd600","#ffe27a","#ffffff","#2a8cff","#ff4d4d","#3ddc84",tc],P=[],t0=performance.now(),last=t0,nextB=900,nextCan=450,canN=0;
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function pick(){return cols[Math.floor(Math.random()*cols.length)]}
+  function conf(x,y,vx,vy){P.push({k:"c",x:x,y:y,vx:vx,vy:vy,r:rnd(0,6.28),vr:rnd(-8,8),w:rnd(6,11),h:rnd(10,16),col:pick(),ph:rnd(0,6.28)})}
+  function cannon(side){for(var i=0;i<45;i++)conf(side?W:0,H,(side?-1:1)*rnd(120,520),-rnd(450,850))}
+  function burst(x,y){var col=pick(),i,a,s;for(i=0;i<70;i++){a=i/70*6.283+rnd(-.05,.05);s=rnd(120,300);P.push({k:"f",x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,col:Math.random()<.3?"#fff":col,life:1,dec:rnd(.5,.9),sz:rnd(1.5,3)})}}
+  function frame(ts){
+    var dt=Math.min(.05,(ts-last)/1000),el=ts-t0,i,p;last=ts;
+    if(el>=nextCan&&canN<3){cannon(0);cannon(1);canN++;nextCan+=3200}
+    if(el>=nextB){burst(rnd(W*.15,W*.85),rnd(H*.1,H*.5));nextB+=el<12000?rnd(450,850):rnd(1200,2000)}
+    if(P.length<300&&el>1500)conf(rnd(0,W),-20,rnd(-40,40),rnd(120,260));
+    g.clearRect(0,0,W,H);
+    for(i=P.length-1;i>=0;i--){p=P[i];
+      if(p.k==="c"){
+        p.vy=Math.min(p.vy+380*dt,300);p.vx*=1-1.4*dt;p.ph+=dt*4;p.x+=p.vx*dt+Math.sin(p.ph)*24*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+        if(p.y>H+30){P.splice(i,1);continue}
+        g.save();g.translate(p.x,p.y);g.rotate(p.r);g.scale(1,Math.cos(p.ph*1.3));g.fillStyle=p.col;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()
+      }else{
+        p.vy+=160*dt;p.vx*=1-.9*dt;p.vy*=1-.4*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=p.dec*dt;
+        if(p.life<=0){P.splice(i,1);continue}
+        g.globalAlpha=p.life;g.fillStyle=p.col;g.beginPath();g.arc(p.x,p.y,p.sz,0,6.283);g.fill();g.globalAlpha=1}}
+    CFXRAF=requestAnimationFrame(frame)}
+  CFXRAF=requestAnimationFrame(frame)}
+function champShow(c,preview){
+  var el=document.getElementById("champfx");if(CFXON||!el)return;CFXON=true;
+  if(!preview){try{localStorage.setItem("lt_champ_seen","c"+c.id+":"+SEASON_KEY)}catch(e){}}
+  var word="CHAMPIONS".split("").map(function(ch,i){return "<span style='--i:"+i+"'>"+ch+"</span>"}).join("");
+  el.innerHTML="<div class='cfx-rays'></div><canvas id='cfxc'></canvas><div class='cfx-flash'></div><div class='cfx-in'>"+
+    "<div class='cfx-kick'>DLS Champions League"+(preview?" \u00b7 Preview":"")+"</div><div class='cfx-trophy'>\ud83c\udfc6</div><div class='cfx-logo'>"+badge(c.id)+"</div>"+
+    "<h1 class='cfx-title' aria-label='Champions'>"+word+"</h1><div class='cfx-name'>"+esc(nm(c.id))+"</div>"+
+    "<div class='cfx-stats'><div><b>"+c.pts+"</b><span>Points</span></div><div><b>"+c.p+"</b><span>Played</span></div><div><b>"+c.w+"-"+c.d+"-"+c.l+"</b><span>W-D-L</span></div><div><b>"+(c.gd>0?"+":"")+c.gd+"</b><span>Goal diff</span></div></div>"+
+    "<div class='cfx-sub'>"+esc(preview?"Preview of the celebration. The title is not decided yet.":champWhy(c))+"</div><button class='cfx-x' data-cfxclose='1'>Continue</button></div>";
+  el.hidden=false;el.classList.remove("out");document.body.style.overflow="hidden";
+  try{if(navigator.vibrate)navigator.vibrate([180,80,180,80,320])}catch(e){}
+  if(!RM)cfxRun(tcol(c.id));
+  var b=el.querySelector(".cfx-x");if(b)setTimeout(function(){try{b.focus()}catch(e){}},300)}
+function champClose(){
+  var el=document.getElementById("champfx");if(!CFXON||!el)return;el.classList.add("out");
+  setTimeout(function(){cancelAnimationFrame(CFXRAF);if(CFXRS)window.removeEventListener("resize",CFXRS);el.hidden=true;el.innerHTML="";el.classList.remove("out");document.body.style.overflow="";CFXON=false},360)}
+function champCheck(){
+  if(!loaded||CFXON)return;
+  if(champPrev){champPrev=false;var T=table();if(T.length)champShow(champInfo(T[0],"preview"),true);return}
+  var c=champion();if(!c)return;
+  var seen="";try{seen=localStorage.getItem("lt_champ_seen")||""}catch(e){}
+  if(seen==="c"+c.id+":"+SEASON_KEY)return;
+  champShow(c,false)}
+function champPrevHash(){if(location.hash==="#champ-preview"){champPrev=true;history.replaceState(null,"",location.pathname+location.search+"#overview");champCheck()}}
+document.getElementById("champfx").addEventListener("click",function(e){if(e.target.closest("[data-cfxclose]"))champClose()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")champClose()});
+document.getElementById("view").addEventListener("click",function(e){if(e.target.closest("[data-champ]")){var c=champion();if(c)champShow(c,true)}});
+window.addEventListener("hashchange",champPrevHash);
+setInterval(function(){champCheck();if(champion()&&!document.querySelector(".champ")&&(cur.v==="overview"||cur.v==="table"))renderView()},60000);
 function raceSVG(hl){
   var L=fxList().filter(isPl),last=-1,pts={},ri,max=3;
   L.forEach(function(m){if(m.ri>last)last=m.ri});
@@ -1143,6 +1259,7 @@ function renderView(){
   if(cur.v==="predict")pSync();
   drawSlip();postRender(pre);
   document.title=(isT?nm(cur.i)+" | ":"")+"DLS Champions League";
+  champCheck();
 }
 
 /* ---------- free-to-play predictions (virtual points, no cash) ---------- */
@@ -1710,6 +1827,7 @@ onAuthStateChanged(auth, function(user){
   drawAll();
 });
 
+champPrevHash();
 route();
 checkAdminHash();
 drawAll();
