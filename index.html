@@ -560,6 +560,31 @@ body:not(.admin) .chips a.adminonly{display:none!important}
  .more:hover,.chips a:hover{filter:brightness(1.05)}
 }
 @media(min-width:1400px){main{max-width:1240px}}
+
+/* ===== jackpot ===== */
+.jpb{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:22px;padding:16px 18px;margin:0 0 12px;color:#3d2f00;background:linear-gradient(135deg,#fff3b0,#ffd54a 55%,#f5b800);box-shadow:0 8px 22px rgba(224,168,0,.35);position:relative;overflow:hidden}
+.jpb small{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;opacity:.8}
+.jpb b{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.jpb span{font-size:13px;opacity:.85}
+.jpb i{position:absolute;right:14px;bottom:14px;font-style:normal;font-weight:800;font-size:13px;background:#3d2f00;color:#ffe27a;border-radius:999px;padding:8px 14px}
+.jph{text-align:center;border-radius:24px;padding:20px 16px 16px;margin:0 0 14px;color:#fff;background:var(--grad);box-shadow:0 10px 26px rgba(26,86,200,.35)}
+.jph small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.85;font-weight:700}
+.jph b{display:block;font-size:38px;font-weight:800;letter-spacing:-1px;color:#ffe27a;margin:2px 0}
+.jph span{font-size:13px;opacity:.9}
+.jph em{display:block;font-style:normal;font-size:13px;font-weight:600;margin-top:8px}
+.jpp{height:8px;border-radius:8px;background:rgba(255,255,255,.25);margin:12px 6px 0;overflow:hidden}.jpp i{display:block;height:100%;border-radius:8px;background:#ffe27a;transition:width .3s}
+.jpr{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:12px 14px;margin:0 0 10px;box-shadow:var(--sh)}
+.jpt{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin-bottom:8px}
+.jpm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:10px}
+.jtm{display:flex;align-items:center;gap:8px;min-width:0}.jtm.r{justify-content:flex-end;text-align:right}
+.jtm b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jvs{font-size:12px;color:var(--mut)}
+.jbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.jbt{padding:12px 0;border-radius:14px;border:1px solid var(--bd);background:#f7f8fc;font-weight:800;font-size:16px;color:var(--tx);transition:transform .12s}
+.jbt:active:not(:disabled){transform:scale(.95)}
+.jbt.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(26,86,200,.3)}
+.jbt.won{background:var(--W);color:#fff;border-color:transparent}.jbt.lost{background:var(--L);color:#fff;border-color:transparent}
+.jbt:disabled{opacity:.9;cursor:default}
 </style>
 </head>
 <body>
@@ -826,6 +851,49 @@ function postRender(pre){
   if(!pre||pre.key!==key){countUp();return}
   Array.prototype.forEach.call(document.querySelectorAll("#view tr[data-team]"),function(tr){var o=pre.pos[tr.getAttribute("data-team")];if(o==null)return;var d=o-tr.getBoundingClientRect().top;
     if(Math.abs(d)>2&&tr.animate)tr.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:500,easing:"cubic-bezier(.2,.8,.2,1)"})})}
+
+/* ---------- random jackpot: 12 games, play money ---------- */
+function jpMoney(n){return "KSh "+String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function jpGames(){if(!S.jp||!Array.isArray(S.jp.keys))return null;var F=FX();return S.jp.keys.map(function(k){return F[k]}).filter(Boolean)}
+function jpPicks(){return (P.jp&&S.jp&&P.jp.id===S.jp.id&&P.jp.picks)||{}}
+function jpOut(m){var r=S.res[m.k],h=+r[0],a=+r[1];return h>a?"1":h===a?"X":"2"}
+function jpLocked(g){return g.some(function(m){return played(m.k)})||Date.now()>=Math.min.apply(null,g.map(closeAt))}
+function jpCreate(){
+  var g=jpGames(),pool=fxList().filter(isUp),i,j,t;
+  if(pool.length<12){alert("Only "+pool.length+" games are left to play. A jackpot needs 12.");return}
+  if(g&&g.some(isUp)&&!confirm("A jackpot is still running. Replace it with a new one? Everyone's picks for it will be lost."))return;
+  for(i=pool.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=pool[i];pool[i]=pool[j];pool[j]=t}
+  var pr=Math.max(0,Math.floor(+document.getElementById("jpprize").value)||20000000);
+  S.jp={id:"j"+Date.now(),prize:pr,keys:pool.slice(0,12).sort(function(a,b){return a.ri-b.ri||(a.lg||0)-(b.lg||0)}).map(function(m){return m.k}),t:Date.now()};
+  dirty();renderView();doPublish("Jackpot created and published.")}
+function jpAdminCard(){var g=jpGames(),pl=g?g.filter(function(m){return played(m.k)}).length:0;
+  return "<div class='card jpc'><h2>Jackpot</h2><p style='margin:0 0 10px;font-size:13px;color:var(--mut)'>"+(g?("Current: "+jpMoney(S.jp.prize)+" \u00b7 "+pl+" of "+g.length+" games played."):"No jackpot yet.")+"</p><label style='display:block;font-size:13px;margin-bottom:8px'>Prize (KSh)<input id='jpprize' type='number' inputmode='numeric' min='0' value='"+(S.jp?+S.jp.prize||20000000:20000000)+"' style='display:block;width:100%;margin-top:4px'></label><div class='row'><button class='go' data-ad='jpnew'>Generate random jackpot (12 games)</button></div></div>"}
+function jpBanner(){var g=jpGames();if(!g||!g.length)return "";
+  return "<button class='jpb' data-jp='open'><small>\ud83c\udfc6 Mega Jackpot</small><b>"+jpMoney(S.jp.prize)+"</b><span>Predict "+g.length+" games \u00b7 play money</span><i>Play now</i></button>"}
+function vJackpot(){
+  var g=jpGames(),h="<h2 class='sec' style='margin-top:4px'>Jackpot</h2>";
+  if(!g||!g.length)return h+"<p class='empty'>No jackpot is running right now. Check back soon.</p>";
+  var pk=jpPicks(),n=0,ok=0,bad=0,done=0,lock=jpLocked(g);
+  g.forEach(function(m){var v=pk[m.k];if(v)n++;if(played(m.k)){done++;if(v){if(v===jpOut(m))ok++;else bad++}else bad++}});
+  var st=done&&bad?"Missed the jackpot ("+ok+" correct)":done===g.length&&!bad?"\ud83c\udf89 You hit the jackpot! "+jpMoney(S.jp.prize):(ok?ok+" correct so far":"Waiting for results");
+  h+="<div class='jph'><small>Win up to</small><b>"+jpMoney(S.jp.prize)+"</b><span>Get all "+g.length+" right. Shared if more than one player does.</span><div class='jpp'><i style='width:"+Math.round(n*100/g.length)+"%'></i></div><em>"+n+" of "+g.length+" picked \u00b7 "+st+"</em></div>";
+  h+=g.map(function(m,i){var v=pk[m.k],pl=played(m.k),r=pl?S.res[m.k]:null,o=pl?jpOut(m):"",dv=fmtShort(S.dates[m.ri]||""),tv=S.times[m.k]||"";
+    var bs=["1","X","2"].map(function(x){var c="jbt"+(v===x?" on":"")+(pl&&x===o?" won":"")+(pl&&v===x&&x!==o?" lost":"");
+      return "<button class='"+c+"' data-jp='pick' data-k='"+m.k+"' data-v='"+x+"'"+(lock?" disabled":"")+">"+x+"</button>"}).join("");
+    return "<div class='jpr'><div class='jpt'><span>"+(i+1)+". Matchday "+(m.ri+1)+"</span><span>"+(pl?"FT "+(+r[0])+" - "+(+r[1])+(v?(v===o?" \u2705":" \u274c"):""):esc(dv||"Date TBC")+(tv?", "+esc(tv):""))+"</span></div>"+
+      "<div class='jpm'><span class='jtm'>"+badge(m.h)+"<b>"+esc(nm(m.h))+"</b></span><span class='jvs'>v</span><span class='jtm r'><b>"+esc(nm(m.a))+"</b>"+badge(m.a)+"</span></div><div class='jbs'>"+bs+"</div></div>"}).join("");
+  h+=lock?"<p class='fnote'>Entries are closed because the first game has started.</p>":"<div class='row' style='margin:12px 0'><button class='go' data-jp='lucky'>\ud83c\udfb2 Lucky dip</button><button data-jp='clear'>Clear picks</button></div><p class='fnote'>Tap 1 for a home win, X for a draw, 2 for an away win. You can change picks until the first game starts.</p>";
+  return h+"<div class='note'>Free to play. The jackpot is virtual money with no cash value, and nothing can be bought or withdrawn.</div>"}
+document.getElementById("view").addEventListener("click",function(e){
+  var t=e.target.closest("[data-jp]");if(!t||cur.v!=="predict")return;
+  var a=t.getAttribute("data-jp"),g=jpGames();
+  if(a==="open"){px.tab="jp";renderView();window.scrollTo(0,0);return}
+  if(!g||jpLocked(g))return;
+  if(!P.jp||P.jp.id!==S.jp.id)P.jp={id:S.jp.id,picks:{}};
+  if(a==="pick"){var k=t.getAttribute("data-k"),v=t.getAttribute("data-v");if(P.jp.picks[k]===v)delete P.jp.picks[k];else P.jp.picks[k]=v}
+  else if(a==="lucky"){g.forEach(function(m){if(!P.jp.picks[m.k])P.jp.picks[m.k]=["1","X","2"][Math.floor(Math.random()*3)]})}
+  else if(a==="clear"){P.jp.picks={}}
+  pSave();renderView()});
 function vOverview(){
   var L=fxList(),P=L.filter(isPl).reverse(),U=L.filter(isUp);
   var nr=Math.min(P.length,U.length?2:3),nn=Math.min(U.length,3-nr);
@@ -1325,7 +1393,8 @@ var h="<div class='ptop'><b>Predict</b><span class='ppts'>"+KSH(b.free)+"</span>
 h+="<div class='pnote'>Free to play. This is virtual money with no cash value, and nothing can be bought or withdrawn. Odds come from the table and move as results come in.</div>";
 h+="<div class='pmeta'><span>In play: "+KSH(b.open)+"</span><span>"+(P.name?esc(P.name)+" &middot; <button data-pchg='1'>Change</button>":"No nickname yet")+"</span></div>";
 if(!P.name)h+="<div class='card' style='margin:0 0 12px'><h2>Pick a nickname</h2><div class='row'><input id='pname' maxlength='16' placeholder='Your nickname' style='flex:1;min-width:140px'><button class='on' data-pname='1'>Save</button></div></div>";
-if(px.tab==="mk")h+="<div class='bhd'><span>Teams</span><div class='c'><span>1</span><span>X</span><span>2</span></div></div>"+pMarkets();
+if(px.tab==="mk")h+=jpBanner()+"<div class='bhd'><span>Teams</span><div class='c'><span>1</span><span>X</span><span>2</span></div></div>"+pMarkets();
+else if(px.tab==="jp")h+=vJackpot();
 else if(px.tab==="bets")h+="<h2 class='sec' style='margin-top:4px'>My bets</h2>"+pBets();
 else h+="<h2 class='sec' style='margin-top:4px'>Leaders</h2>"+pLeaders();
 return h+"<div style='height:170px'></div>"}
@@ -1398,6 +1467,7 @@ function vAdmin(){
   h+="<div class='ads'><div style='display:flex;justify-content:space-between;align-items:baseline'><span><b>"+left+"</b> games left</span><span style='color:var(--mut);font-size:13px'>"+dn+" of "+tot+" played</span></div><div class='adbar'><i style='width:"+(tot?Math.round(dn*100/tot):0)+"%'></i></div></div>";
   h+="<div class='adf'>"+[["todo","To play ("+left+")"],["done","Played ("+dn+")"],["all","All ("+tot+")"]].map(function(f){return "<button data-ad='f' data-v='"+f[0]+"' class='"+(ad.f===f[0]?"on":"")+"'>"+f[1]+"</button>"}).join("")+"</div>";
   h+="<div class='adq'><input id='adq' type='search' enterkeyhint='search' autocomplete='off' autocapitalize='off' spellcheck='false' placeholder='Search teams, e.g. Evance v Blues' value=\""+esc(ad.q)+"\" aria-label='Search matches by team'><button data-ad='qclr' aria-label='Clear search'"+(ad.q?"":" hidden")+">&times;</button></div>";
+  h+=jpAdminCard();
   h+="<div id='adlist'>"+adList()+"</div>"+adDL();
   return h;
 }
@@ -1410,6 +1480,7 @@ function vAdmin(){
     var a=b.getAttribute("data-ad"),card=b.closest(".am"),k=card?card.getAttribute("data-k"):null,F,m,i;
     if(a==="f"){ad.f=b.getAttribute("data-v");ad.q="";renderView();return}
     if(a==="qclr"){ad.q="";renderView();var qi=document.getElementById("adq");if(qi)qi.focus();return}
+    if(a==="jpnew"){jpCreate();return}
     if(!k)return;
     if(a==="inc"||a==="dec"){
       var si=+b.getAttribute("data-s");F=FX();m=F[k];
@@ -1507,7 +1578,7 @@ function mergeState(remote,base,local){
       if(seen[k])return;seen[k]=1;
       if(JSON.stringify(b[k])===JSON.stringify(l[k]))return;
       if(k in l)r[k]=l[k];else delete r[k]})});
-  ["names","ids","nid","legs"].forEach(function(f){
+  ["names","ids","nid","legs","jp"].forEach(function(f){
     if(JSON.stringify(base[f])!==JSON.stringify(local[f]))out[f]=cp(local[f])});
   return out}
 var pubBusy=false,pubAgain=false;
