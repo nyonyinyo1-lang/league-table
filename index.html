@@ -531,6 +531,35 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .sk.t{height:24px;width:40%;border-radius:8px;margin-top:8px}
 @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
 @media (prefers-reduced-motion:reduce){.cf i,.pod .cr,.champ .cr,.sk{animation:none}}
+
+/* ===== desktop responsive ===== */
+.cols{display:block}.col{min-width:0}
+@media(min-width:721px){
+ main{max-width:760px;padding:8px 24px 64px}
+ .chips{justify-content:center;margin:0 -24px;padding:12px 24px 14px}
+ .chips a{padding:10px 18px}.chips a:hover{background:#f0f5ff}
+ .lt{font-size:15px}.lt th,.lt td{padding:14px 10px}
+ #pslip>*{max-width:640px;margin-left:auto;margin-right:auto}
+}
+@media(min-width:1000px){
+ main{max-width:1120px}
+ body[data-v=team] main,body[data-v=match] main,body[data-v=predict] main{max-width:760px}
+ body[data-v=admin] main{max-width:1000px}
+ .hd{padding:30px 2px 14px}.hd h1{font-size:34px}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+ .cols.t2{grid-template-columns:1.5fr 1fr}
+ .col>h2:first-child{margin-top:4px}
+ .podium{max-width:100%}
+ body[data-v=matches] #view{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start}
+ body[data-v=matches] #view>.flt,body[data-v=matches] #view>.gh,body[data-v=matches] #view>.rest,body[data-v=matches] #view>.empty{grid-column:1/-1}
+ #adlist{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
+ #adlist>.amrh,#adlist>.adnone,#adlist>.adnote{grid-column:1/-1}
+ .names{grid-template-columns:1fr 1fr}
+ .mc[data-mk],.lt tr[data-team]{transition:transform .15s,box-shadow .2s}
+ .mc[data-mk]:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(16,24,40,.13)}
+ .more:hover,.chips a:hover{filter:brightness(1.05)}
+}
+@media(min-width:1400px){main{max-width:1240px}}
 </style>
 </head>
 <body>
@@ -738,12 +767,12 @@ function dRow(o){return "<div class='srw'><span class='rk'>"+o.rk+"</span>"+badg
 function vScorers(){
   var L=scorers(),h="<h2 class='tps' style='margin-top:4px'>Top scorers</h2>";
   if(!L.length)return h+"<p class='empty'>No goals yet. Players appear here as soon as results are published.</p>";
-  var t=L[0],D=defenders(),d=D[0];
+  var t=L[0],D=defenders(),d=D[0];h="<div class='cols'><div class='col'>"+h;
   h+=(L.length>=3?podium(L):"<div class='gb'>"+badge(t.team)+"<div><small>Golden Boot</small><b>"+esc(t.name)+"</b><span>"+scSub(t)+"</span></div><div class='gn'>"+t.g+"<small>goals</small></div></div>");
   h+="<div class='box'>"+L.map(scRow).join("")+"</div>";
-  h+="<h2 class='tps'>Best defence</h2><div class='gb'>"+badge(d.team)+"<div><small>Golden Glove</small><b>"+esc(d.name)+"</b><span>"+dSub(d)+"</span></div><div class='gn'>"+d.g+"<small>conceded</small></div></div>";
+  h+="</div><div class='col'><h2 class='tps'>Best defence</h2><div class='gb'>"+badge(d.team)+"<div><small>Golden Glove</small><b>"+esc(d.name)+"</b><span>"+dSub(d)+"</span></div><div class='gn'>"+d.g+"<small>conceded</small></div></div>";
   h+="<div class='box'>"+D.map(dRow).join("")+"</div>";
-  return h+"<p class='fnote'>Best defence is ranked by goals conceded per game, so teams with fewer games are not unfairly ahead or behind.</p>"}
+  return h+"</div></div><p class='fnote'>Best defence is ranked by goals conceded per game, so teams with fewer games are not unfairly ahead or behind.</p>"}
 
 var loaded=false,LASTKEY="",COL={},RM=false;
 try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
@@ -801,11 +830,11 @@ function vOverview(){
   var L=fxList(),P=L.filter(isPl).reverse(),U=L.filter(isUp);
   var nr=Math.min(P.length,U.length?2:3),nn=Math.min(U.length,3-nr);
   var list=P.slice(0,nr).concat(U.slice(0,nn));
-  return champBanner()+"<h2 class='sec' style='margin-top:4px'>Matches</h2>"+pairBlock(list)+
+  return champBanner()+"<div class='cols'><div class='col'><h2 class='sec' style='margin-top:4px'>Matches</h2>"+pairBlock(list)+
     "<a class='more' href='#matches'>More matches "+CHEV+"</a>"+
-    "<h2 class='sec'>Table</h2><div class='box'>"+tblHTML(false)+"</div>"+
+    "</div><div class='col'><h2 class='sec'>Table</h2><div class='box'>"+tblHTML(false)+"</div>"+
     "<a class='more' href='#table'>Full table "+CHEV+"</a>"+
-    (function(){var sl=scorers();return sl.length?"<h2 class='sec'>Top scorers</h2><div class='box'>"+sl.slice(0,3).map(scRow).join("")+"</div><a class='more' href='#scorers'>All scorers "+CHEV+"</a>":""})();
+    (function(){var sl=scorers();return sl.length?"<h2 class='sec'>Top scorers</h2><div class='box'>"+sl.slice(0,3).map(scRow).join("")+"</div><a class='more' href='#scorers'>All scorers "+CHEV+"</a>":""})()+"</div></div>";
 }
 
 function vMatches(){
@@ -824,7 +853,7 @@ function vMatches(){
   return h+out;
 }
 
-function vTable(){return champBanner()+"<div class='box'>"+tblHTML(true)+"</div><h2 class='tps'>Points race</h2>"+raceSVG(null)+dlButtons()+"<div class='note' style='margin:6px 2px 0'>Sorted by points, then goal difference, then goals scored. Tap a team to see its matches and form.</div>"}
+function vTable(){return champBanner()+"<div class='cols t2'><div class='col'><div class='box'>"+tblHTML(true)+"</div>"+dlButtons()+"<div class='note' style='margin:6px 2px 0'>Sorted by points, then goal difference, then goals scored. Tap a team to see its matches and form.</div></div><div class='col'><h2 class='tps'>Points race</h2>"+raceSVG(null)+"</div></div>"}
 
 /* ---------- table as a shareable image (PNG) ---------- */
 function canShareImg(){try{return typeof navigator.canShare==="function"&&navigator.canShare({files:[new File([""],"t.png",{type:"image/png"})]})}catch(e){return false}}
