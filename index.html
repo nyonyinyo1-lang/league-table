@@ -2353,10 +2353,13 @@ function mergeState(remote,base,local){
     if(JSON.stringify(base[f])!==JSON.stringify(local[f]))out[f]=cp(local[f])});
   return out}
 var pubBusy=false,pubAgain=false;
+/* games that have a result but no date or time yet: the moment of publishing becomes their time of play (East Africa Time) */
+function fillPlayedTimes(){var e=eatNow();fxList().forEach(function(m){if(isPl(m)&&!S.rt[m.k]&&!S.times[m.k])stampPlayed(m,false,e)})}
 async function doPublish(okMsg){
   if(pubBusy){pubAgain=true;return}
   pubBusy=true;pub.disabled=true;msg.textContent="Publishing...";
   try{
+    if(admin)fillPlayedTimes();
     var base=BASE||cp(DEFAULT),local=cp(S);
     var merged=await runTransaction(db,async function(tx){
       var snap=await tx.get(ref),remote=null;
