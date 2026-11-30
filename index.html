@@ -1338,8 +1338,9 @@ function newsComposer(){
   return "<div class='card nwc'><h2>Post news for this match</h2>"+
   "<label class='nwup'>"+(nw.img?"<img src='"+nw.img+"' alt=''>":"<span>Tap to add a photo or screenshot</span>")+"<input type='file' accept='image/*' data-nwf='file' hidden></label>"+
   (nw.img?"<button class='del' data-nwclr='1' style='margin-bottom:8px'>Remove photo</button>":"")+
+  "<button class='go' data-nwgen='1' style='width:100%;margin-bottom:8px;padding:12px'>\u2728 Write the story for me</button>"+
   "<input data-nwf='t' maxlength='120' placeholder='Headline' value=\""+esc(nw.t)+"\" style='width:100%;margin-bottom:8px'>"+
-  "<textarea data-nwf='b' maxlength='800' rows='3' placeholder='Details (optional)'>"+esc(nw.b)+"</textarea>"+
+  "<textarea data-nwf='b' maxlength='1500' rows='"+(nw.b.length>200?12:3)+"' placeholder='Details (optional)'>"+esc(nw.b)+"</textarea>"+
   "<input data-nwf='s' maxlength='30' placeholder='Source, e.g. DLS Updates' value=\""+esc(nw.s)+"\" style='width:100%;margin:8px 0'>"+
   "<div class='row'><button class='go' data-nwpost='1'"+(nw.busy?" disabled":"")+">"+(nw.busy?"Posting...":"Post news")+"</button></div><div class='note'>"+esc(nw.msg)+"</div></div>"}
 function newsHTML(){
@@ -1373,10 +1374,71 @@ async function newsPost(){
   vw.addEventListener("click",function(e){var b;
     if(!admin)return;
     if(e.target.closest("[data-nwclr]")){nw.img="";nw.msg="";renderView();return}
+    if(e.target.closest("[data-nwgen]")){var mm=fxList().filter(function(x){return x.k===cur.k})[0];if(mm){var g=newsGen(mm);nw.t=g.t;nw.b=g.b;nw.msg="Story written. Edit it if you like, add a photo, then tap Post news. Tap Write the story again for a different version."}renderView();return}
     if(e.target.closest("[data-nwpost]")){newsPost();return}
     if((b=e.target.closest("[data-nwdel]"))){var id=b.getAttribute("data-nwdel");
       if(nw.del!==id){nw.del=id;clearTimeout(nwTm);nwTm=setTimeout(function(){nw.del=null;if(cur.v==="match")renderView()},3000);renderView();return}
       nw.del=null;clearTimeout(nwTm);deleteDoc(doc(db,"news",id)).catch(function(){nw.msg="Could not delete.";renderView()})}})})();
+
+/* ---------- auto-written match stories (no AI service needed: built from the real results, table and form) ---------- */
+function tcs(s){return String(s).toLowerCase().replace(/(^|[\s\-])([a-z])/g,function(_,p,c){return p+c.toUpperCase()}).replace(/\bFc\b/g,"FC")}
+function pp(n){return n+(n===1?" point":" points")}
+function tn(id){return tcs(nm(id))}
+function rpick(a){return a[Math.floor(Math.random()*a.length)]}
+function tblUpTo(m,incl){
+  var t=[],M={};S.ids.forEach(function(id){var o={i:id,p:0,w:0,d:0,l:0,gf:0,ga:0,f:[]};t.push(o);M[id]=o});
+  fxList().filter(isPl).sort(chronCmp).forEach(function(x){var c=chronCmp(x,m);if(incl?c>0:c>=0)return;
+    var r=S.res[x.k],h=+r[0],a=+r[1],H=M[x.h],A=M[x.a];
+    H.f.push(h>a?"W":h<a?"L":"D");A.f.push(a>h?"W":a<h?"L":"D");H.p++;A.p++;H.gf+=h;H.ga+=a;A.gf+=a;A.ga+=h;
+    if(h>a){H.w++;A.l++}else if(a>h){A.w++;H.l++}else{H.d++;A.d++}});
+  t.forEach(function(x){x.gd=x.gf-x.ga;x.pts=x.w*3+x.d});
+  t.sort(function(a,b){return b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||nm(a.i).localeCompare(nm(b.i))});
+  return t}
+function rowOf(T,id){var i;for(i=0;i<T.length;i++)if(T[i].i===id)return {pos:i+1,r:T[i]};return {pos:0,r:null}}
+function goalsLast(id,m,n){
+  var L=fxList().filter(function(x){return (x.h===id||x.a===id)&&isPl(x)&&chronCmp(x,m)<=0}).sort(chronCmp).slice(-n),g=0;
+  L.forEach(function(x){var r=S.res[x.k];g+=(x.h===id?+r[0]:+r[1])||0});return {n:L.length,g:g}}
+function nextOf(id,m){
+  return fxList().filter(function(x){return (x.h===id||x.a===id)&&isUp(x)&&x.k!==m.k}).sort(chronCmp)[0]||null}
+function whenTxt(x){var d=S.dates[x.ri],t=S.times[x.k];return d?(" on "+fmtShort(d)+(t?" at "+t:"")):", date to be confirmed"}
+function formTxt(f){return f.slice(-5).join(" ")}
+function trail(f,c){var n=0,i;for(i=f.length-1;i>=0&&f[i]===c;i--)n++;return n}
+function newsGen(m){
+  if(!isPl(m))return newsPreview(m);
+  var r=S.res[m.k],hh=+r[0],aa=+r[1],H=m.h,A=m.a,draw=hh===aa,W=hh>aa?H:H===A?H:(aa>hh?A:H),Lz=W===H?A:H,
+      ws=Math.max(hh,aa),ls=Math.min(hh,aa),diff=ws-ls,T0=tblUpTo(m,false),T1=tblUpTo(m,true),
+      w1=rowOf(T1,W),w0=rowOf(T0,W),l1=rowOf(T1,Lz),sec=T1[w1.pos===1?1:0],t,b=[],f,st,gl,nx;
+  if(draw){
+    var h1=rowOf(T1,H),a1=rowOf(T1,A);
+    t=ws===0?rpick(["Nothing to separate "+tn(H)+" and "+tn(A),"Goalless stalemate between "+tn(H)+" and "+tn(A)]):rpick([tn(H)+" and "+tn(A)+" share the spoils in a "+hh+"\u2013"+aa+" thriller",tn(H)+" "+hh+"\u2013"+aa+" "+tn(A)+": honours even"]);
+    b.push(ws===0?"Neither side could find a way through, and the points are shared after a tight, tactical battle. \ud83d\udee1\ufe0f":"Goals at both ends, drama all the way, and in the end neither side could grab the winner. One point each. \u26bd");
+    b.push(tn(H)+" are "+ord(h1.pos)+" on "+pp(h1.r.pts)+". "+tn(A)+" are "+ord(a1.pos)+" on "+pp(a1.r.pts)+".");
+    [H,A].forEach(function(id){var nx2=nextOf(id,m);if(nx2)b.push("Next up for "+tn(id)+": "+tn(nx2.h===id?nx2.a:nx2.h)+whenTxt(nx2)+".")});
+    return {t:t,b:b.join("\n\n")}}
+  if(diff>=3)t=rpick([tn(W)+" hammer "+tn(Lz)+" "+ws+"\u2013"+ls+" in a statement win","Rampant "+tn(W)+" run riot against "+tn(Lz),ws+"\u2013"+ls+"! "+tn(W)+" blow "+tn(Lz)+" away"]);
+  else if(diff===2)t=rpick([tn(W)+" cruise past "+tn(Lz)+" "+ws+"\u2013"+ls,tn(W)+" too good for "+tn(Lz)]);
+  else t=rpick([tn(W)+" edge "+tn(Lz)+" in a tight one","Late nerves, big win: "+tn(W)+" beat "+tn(Lz)+" "+ws+"\u2013"+ls]);
+  if(diff>=3)b.push(rpick([tn(W)+" were unstoppable, beating "+tn(Lz)+" "+ws+"\u2013"+ls+" and handing out a "+diff+"-goal lesson. A scoreline like that will be talked about for days. \ud83d\udd25","It was one-way traffic. "+tn(W)+" scored "+ws+", "+tn(Lz)+" managed "+ls+", and the "+diff+"-goal margin says it all. \ud83d\udca5"]));
+  else if(diff===2)b.push(tn(W)+" took control and never let go, winning "+ws+"\u2013"+ls+" against "+tn(Lz)+". Two goals clear and in command. \ud83d\udcaa");
+  else b.push("Tense, tight and settled by a single goal: "+tn(W)+" beat "+tn(Lz)+" "+ws+"\u2013"+ls+". Small margin, big three points. \ud83d\ude24");
+  if(w1.pos===1&&w0.pos!==1){var gap=w1.r.pts-sec.pts;b.push("The result sends "+tn(W)+" to the top of the table with "+pp(w1.r.pts)+", "+(gap?pp(gap)+" clear of "+tn(sec.i):"level with "+tn(sec.i)+" but ahead on goal difference")+". \ud83d\udc51")}
+  else if(w1.pos===1){var g2=w1.r.pts-sec.pts;b.push(tn(W)+" stay top of the table with "+pp(w1.r.pts)+", "+(g2?pp(g2)+" clear of "+tn(sec.i):"ahead of "+tn(sec.i)+" on goal difference")+". \ud83d\udc51")}
+  else if(w0.pos&&w1.pos<w0.pos)b.push(tn(W)+" climb from "+ord(w0.pos)+" to "+ord(w1.pos)+" on "+pp(w1.r.pts)+".");
+  else b.push(tn(W)+" sit "+ord(w1.pos)+" on "+pp(w1.r.pts)+".");
+  b[b.length-1]+=" "+tn(Lz)+" are "+ord(l1.pos)+" on "+pp(l1.r.pts)+".";
+  f=w1.r.f;st=trail(f,"W");gl=goalsLast(W,m,5);
+  b.push("Form guide: "+formTxt(f)+(st>=2?". That is "+st+" wins in a row":"")+(gl.n?", with "+gl.g+" goals scored in the last "+gl.n+(gl.n===1?" game":" games"):"")+". \ud83d\udcc8");
+  nx=nextOf(W,m);
+  if(nx){var op=nx.h===W?nx.a:nx.h,o1=rowOf(T1,op);b.push("Next up: "+tn(W)+" face "+tn(op)+whenTxt(nx)+(o1.pos?" ("+ord(o1.pos)+", "+pp(o1.r.pts)+")":"")+". "+(w1.pos===1?"Can anyone stop them? \ud83c\udfc6":"A warning to the rest of the league. \ud83d\udc40"))}
+  else b.push("That was "+tn(W)+"\u2019s last scheduled game of the league.");
+  return {t:t,b:b.join("\n\n")}}
+function newsPreview(m){
+  var T=table(),a=rowOf(T,m.h),c=rowOf(T,m.a),b=[],ms=fxList().filter(function(x){return x.pk===m.pk&&isPl(x)}),hw=0,aw=0,d=0,hg=0,ag=0;
+  ms.forEach(function(x){var r=S.res[x.k],p=+r[0],q=+r[1],mine=x.h===m.h?p:q,their=x.h===m.h?q:p;hg+=mine;ag+=their;if(mine>their)hw++;else if(mine<their)aw++;else d++});
+  b.push(tn(m.h)+" ("+ord(a.pos)+", "+a.r.pts+" pts"+(a.r.f.length?", form "+formTxt(a.r.f):"")+") take on "+tn(m.a)+" ("+ord(c.pos)+", "+c.r.pts+" pts"+(c.r.f.length?", form "+formTxt(c.r.f):"")+")"+whenTxt(m)+". \u26bd");
+  if(ms.length)b.push("Meetings so far: "+tn(m.h)+" "+hw+" win"+(hw===1?"":"s")+", "+d+" draw"+(d===1?"":"s")+", "+tn(m.a)+" "+aw+" win"+(aw===1?"":"s")+". Goals: "+hg+"\u2013"+ag+".");
+  b.push(a.pos===1||c.pos===1?"With the top spot in the picture, every point counts. Who blinks first? \ud83d\udc40":"Both sides need the points. Who takes all three? \ud83d\udd25");
+  return {t:"Preview: "+tn(m.h)+" v "+tn(m.a),b:b.join("\n\n")}}
 
 function vMatch(k){
   var m=fxList().filter(function(x){return x.k===k})[0];
