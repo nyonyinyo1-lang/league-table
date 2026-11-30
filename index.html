@@ -701,7 +701,12 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .nwf{display:flex;gap:8px;flex-wrap:wrap}
 .nwf button{padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:#fff;font:inherit;font-size:13px;color:var(--blue);cursor:pointer}
 .nwf button.go{background:var(--grad);color:#fff;border:0}
-@media (min-width:900px){.nwl{grid-template-columns:1fr 1fr;align-items:start}}
+@media (min-width:900px){.nwl{max-width:760px;margin:0 auto}}
+.nwl{gap:18px}.nwgh{display:grid;gap:2px;margin:0 2px 8px}.nwgh b{font-size:15px;color:var(--tx);overflow-wrap:anywhere}.nwgh span{font-size:12px;color:var(--dim)}
+.nwx{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nwx::-webkit-scrollbar{display:none}
+.nwx .nwa{flex:0 0 88%;max-width:440px;scroll-snap-align:start;align-content:start}
+.nwx .nwa:only-child{flex-basis:100%;max-width:none}
 </style>
 </head>
 <body>
@@ -1452,7 +1457,7 @@ function newsPreview(m){
   return {t:"Preview: "+tn(m.h)+" v "+tn(m.a),b:b.join("\n\n")}}
 
 /* ---------- NEWSROOM: seven news bots that read every result, table, fixture, scorer, stat and odds ---------- */
-var BR=Math.random,nl=12,nf="all",nx={},nwm="",ROOM=[],ROOMK="";
+var BR=Math.random,nl=6,nf="all",nx={},nwm="",ROOM=[],ROOMK="";
 function hsh(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function mkR(s){var a=hsh(s);return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function noEmo(s){return s.replace(/[\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g,"").replace(/ +([.,;:!?])/g,"$1").replace(/ {2,}/g," ").replace(/ +$/mg,"")}
@@ -1513,7 +1518,7 @@ function botMatch(m){
 /* bot 2: Preview Bot (before kick-off, uses form, table, scorers and the Predict model) */
 function botPrev(m){
   BR=mkR("p"+m.k+dsig());
-  var H=m.h,A=m.a,T=table(),a=rowOf(T,H),c=rowOf(T,A),b=[],t,g,ph,pd,pa,bi=0,bj=0,i,j,l,fav,x,gh=goalsLast(H,m,5),ga=goalsLast(A,m,5),kh=plOf(H),ka=plOf(A),gap=Math.abs(a.r.pts-c.r.pts);
+  var H=m.h,A=m.a,T=table(),a=rowOf(T,H),c=rowOf(T,A),b=[],t,g,ph,pd,pa,bi=0,bj=0,i,j,l,fav,x,gh=gl5(H),ga=gl5(A),kh=plOf(H),ka=plOf(A),gap=Math.abs(a.r.pts-c.r.pts);
   t=bp(["Preview: "+tn(H)+" v "+tn(A),"Match preview: "+tn(H)+" take on "+tn(A),tn(H)+" v "+tn(A)+": all you need to know"]);
   b.push("Matchday "+(m.ri+1)+" brings "+tn(H)+" ("+ord(a.pos)+", "+pp(a.r.pts)+(a.r.f.length?", form "+formTxt(a.r.f):"")+") against "+tn(A)+" ("+ord(c.pos)+", "+pp(c.r.pts)+(c.r.f.length?", form "+formTxt(c.r.f):"")+")"+whenTxt(m)+". \u26bd");
   b.push(a.pos===1||c.pos===1?"With the top spot in the picture, every point counts. "+(gap?"The gap between them is "+pp(gap)+".":"They are level on points."):gap<=3?"Only "+pp(gap)+" separate the two, so the winner could jump the other in the table.":tn(a.r.pts>c.r.pts?H:A)+" are "+pp(gap)+" ahead, but the points are still there to be won.");
@@ -1595,31 +1600,104 @@ function botOdds(){
 
 /* put it all together */
 function cutB(b){var ps=b.split("\n\n"),o="";ps.forEach(function(p){if((o?o+"\n\n":"").length+p.length<=1500)o+=(o?"\n\n":"")+p});return o||b.slice(0,1500)}
-function artFor(m,x){x=x||botMatch(m);var pl=isPl(m),d=S.dates[m.ri];return {id:"x"+m.k,bot:pl?"m":"p",tag:pl?"Match report":"Preview",t:noEmo(x.t),b:noEmo(x.b),k:m.k,when:"Matchday "+(m.ri+1)+(d?" \u00b7 "+fmtShort(d):"")}}
-function newsroom(){
-  var k=dsig();if(ROOMK===k)return ROOM;
-  var out=[],L=fxList(),P2=L.filter(isPl).sort(chronCmp).reverse(),U=L.filter(isUp).sort(chronCmp);
-  [["r","Roundup Bot",botRound],["t","Table Watch",botTable],["s","Golden Boot Bot",botScorers],["f","Form Watch",botForm],["o","Odds Desk",botOdds]].forEach(function(d){var x=null;try{x=d[2]()}catch(e){}if(x)out.push({id:d[0],bot:d[0],tag:d[1],t:noEmo(x.t),b:noEmo(x.b),when:"League-wide"})});
-  P2.concat(U).forEach(function(m){try{out.push(artFor(m))}catch(e){}});
+function gl5(id){var L=fxList().filter(function(x){return (x.h===id||x.a===id)&&isPl(x)}).sort(chronCmp).slice(-5),g=0;L.forEach(function(x){var r=S.res[x.k];g+=(x.h===id?+r[0]:+r[1])||0});return {n:L.length,g:g}}
+function lastRes(id,m,n){return fxList().filter(function(x){return (x.h===id||x.a===id)&&isPl(x)&&(!isPl(m)||chronCmp(x,m)<0)}).sort(chronCmp).slice(-n).map(function(x){var r=S.res[x.k],hm=x.h===id,o=hm?+r[0]:+r[1],q=hm?+r[1]:+r[0];return (o>q?"W":o<q?"L":"D")+" "+o+"\u2013"+q+" v "+tn(hm?x.a:x.h)})}
+function hypPos(m,hg,ag){var T=table().map(function(r){return {i:r.i,pts:r.pts,gd:r.gd,gf:r.gf}});
+  T.forEach(function(r){var d=0;if(r.i===m.h){r.gf+=hg;r.gd+=hg-ag;d=hg>ag?3:hg===ag?1:0}else if(r.i===m.a){r.gf+=ag;r.gd+=ag-hg;d=ag>hg?3:hg===ag?1:0}r.pts+=d});
+  T.sort(function(a,b){return b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||nm(a.i).localeCompare(nm(b.i))});
+  var x=rowOf(T,m.h),y=rowOf(T,m.a);return {h:x.pos,hp:x.r.pts,a:y.pos,ap:y.r.pts}}
+function mvAll(T0,T1,skip){var o=[];T1.forEach(function(r,q){var a=rowOf(T0,r.i);if(skip.indexOf(r.i)<0&&a.pos&&a.pos!==q+1)o.push(tn(r.i)+" ("+ord(a.pos)+" to "+ord(q+1)+")")});return o}
+function dtl(m){var r=S.res[m.k],h=+r[0],a=+r[1];return {r:r,hh:h,aa:a,dr:h===a,W:h>a?m.h:m.a,Lz:h>a?m.a:m.h}}
+
+/* extra story angles for a played game */
+function slImpact(m){BR=mkR("i"+m.k+dsig());
+  var d=dtl(m),T0=tblUpTo(m,false),T1=tblUpTo(m,true),b=[],oth=mvAll(T0,T1,[m.h,m.a]),a=T1[0],c=T1[1],t;
+  t=d.dr?"Table impact: "+tn(m.h)+" and "+tn(m.a)+" take a point each":"Table impact: "+mvTxt(d.W,T0,T1);
+  b.push((d.dr?mvTxt(m.h,T0,T1)+", while "+mvTxt(m.a,T0,T1):mvTxt(d.W,T0,T1)+", while "+mvTxt(d.Lz,T0,T1))+".");
+  b.push("Top of the table after this game: "+T1.slice(0,3).map(function(r,q){return ord(q+1)+" "+tn(r.i)+" ("+r.pts+")"}).join(", ")+". "+(c?(a.pts-c.pts?tn(a.i)+" lead by "+pp(a.pts-c.pts)+".":tn(a.i)+" lead on goal difference."):""));
+  if(oth.length)b.push("Other teams moved by the reshuffle: "+oth.join(", ")+".");
+  b.push("Goal difference now stands at "+sgn(rowOf(T1,m.h).r.gd)+" for "+tn(m.h)+" and "+sgn(rowOf(T1,m.a).r.gd)+" for "+tn(m.a)+".");
+  return {t:t,b:b.join("\n\n")}}
+function slPlayers(m){BR=mkR("pl"+m.k+dsig());
+  var d=dtl(m),o=S.sc&&S.sc[m.k],b=[],L=scorers(),D=defenders(),ln=[];
+  [[m.h,"h",d.hh],[m.a,"a",d.aa]].forEach(function(z){var a=(o&&o[z[1]])||[];ln.push(a.length?tn(z[0])+": "+jn(a.map(function(q){return q[0]+(+q[1]>1?" ("+q[1]+")":"")}))+".":tn(z[0])+" scored "+z[2]+(z[2]===1?" goal":" goals")+" (no individual scorers recorded).")});
+  b.push(ln.join("\n"));
+  [m.h,m.a].forEach(function(id){var s=plOf(id),dd=null;D.forEach(function(q){if(q.team===id)dd=q});if(s&&dd)b.push(pn(id)+" ("+tn(id)+") is "+ord(s.rk)+" in the Golden Boot race with "+s.g+(s.g===1?" goal":" goals")+" and "+ord(dd.rk)+" for the Golden Glove, conceding "+dd.pg.toFixed(1)+" per game with "+dd.cs+" clean sheet"+(dd.cs===1?"":"s")+".")});
+  if(L.length)b.push("League-wide, "+pn(L[0].team)+" leads the scoring charts on "+L[0].g+" goals.");
+  return {t:"Players: "+pn(m.h)+" and "+pn(m.a)+" in the spotlight",b:b.join("\n\n")}}
+function slForm(m){BR=mkR("fo"+m.k+dsig());var T1=tblUpTo(m,true),b=[],x;
+  [m.h,m.a].forEach(function(id){var r=rowOf(T1,id).r,u=runTxt(r.f),g=gl5(id);b.push(tn(id)+": form "+formTxt(r.f)+(u?" ("+u+")":"")+", "+r.w+(r.w===1?" win":" wins")+" from "+r.p+" ("+(r.p?Math.round(r.w*100/r.p):0)+"% win rate), "+r.gf+" scored and "+r.ga+" conceded.")});
+  x=h2hTxt(m);if(x)b.push(x);
+  return {t:"Form check: "+tn(m.h)+" and "+tn(m.a)+" after this result",b:b.join("\n\n")}}
+function slTalk(m){BR=mkR("tk"+m.k+dsig());
+  var d=dtl(m),F=fxList().filter(function(x){return isPl(x)&&chronCmp(x,m)<=0}),tot=0,b=[],T1=tblUpTo(m,true),g=d.hh+d.aa,av,l;
+  F.forEach(function(x){var r=S.res[x.k];tot+=(+r[0])+(+r[1])});av=F.length?tot/F.length:0;
+  b.push("Goals: this game produced "+g+(g===1?" goal":" goals")+", "+(g>av+.5?"well above":g<av-.5?"well below":"close to")+" the league average of "+av.toFixed(1)+" per game.");
+  if(d.dr)b.push("Neither side found a winner, so the pressure stays on both to take all three points next time.");
+  else{b.push(tn(d.W)+" won by "+(d.hh>d.aa?d.hh-d.aa:d.aa-d.hh)+(Math.abs(d.hh-d.aa)===1?" goal":" goals")+", "+(Math.min(d.hh,d.aa)===0?"keeping the opposition scoreless.":"while "+tn(d.Lz)+" at least got on the scoresheet."));
+    l=trail(rowOf(T1,d.Lz).r.f,"L");b.push(l>=2?tn(d.Lz)+" have now lost "+l+" in a row and need a response.":tn(d.Lz)+" will want to bounce back quickly.")}
+  b.push(bp(["The takeaway: every point is shaping the table, and the next round can change the picture again.","The takeaway: this result will be talked about when the final table is decided."]));
+  return {t:"Talking points: "+(d.dr?"honours even between "+tn(m.h)+" and "+tn(m.a):tn(d.W)+" make it count against "+tn(d.Lz)),b:b.join("\n\n")}}
+function slNext(m){BR=mkR("nx"+m.k+dsig());var b=[];
+  [m.h,m.a].forEach(function(id){var x=nextOf(id,m),s,q="",pw,pd;if(!x){b.push(tn(id)+" have no more scheduled league games.");return}
+    s=nextTxt(id,m);try{var g=gridC(x);pw=prob(g,function(i,j){return (x.h===id?i>j:j>i)?1:0});pd=prob(g,function(i,j){return i===j?1:0});q=" The model gives "+tn(id)+" a "+pct(pw)+" chance to win, with a draw at "+pct(pd)+"."}catch(e){}
+    b.push(s+q)});
+  return {t:"What is next for "+tn(m.h)+" and "+tn(m.a),b:b.join("\n\n")}}
+
+/* extra story angles for an upcoming game */
+function slOdds(m){BR=mkR("od"+m.k+dsig());
+  var g=gridC(m),i,j,tot=0,o25=0,bt=0,sc=[],ph=prob(g,function(i,j){return i>j?1:0}),pd=prob(g,function(i,j){return i===j?1:0}),pa=prob(g,function(i,j){return i<j?1:0}),l=lam(m),b=[];
+  for(i=0;i<=NG;i++)for(j=0;j<=NG;j++){tot+=g[i][j];sc.push([i,j,g[i][j]]);if(i+j>=3)o25+=g[i][j];if(i>0&&j>0)bt+=g[i][j]}
+  sc.sort(function(p,q){return q[2]-p[2]});
+  b.push("Win probabilities: "+tn(m.h)+" "+pct(ph)+", draw "+pct(pd)+", "+tn(m.a)+" "+pct(pa)+". Odds on the Predict tab: "+tn(m.h)+" "+od(odd(ph))+", draw "+od(odd(pd))+", "+tn(m.a)+" "+od(odd(pa))+".");
+  b.push("Most likely scores: "+sc.slice(0,3).map(function(q){return q[0]+"\u2013"+q[1]+" ("+pct(q[2]/tot)+")"}).join(", ")+".");
+  b.push("Goals: over 2.5 goals "+pct(o25/tot)+", both teams to score "+pct(bt/tot)+". Expected goals are "+l[0].toFixed(1)+" for "+tn(m.h)+" and "+l[1].toFixed(1)+" for "+tn(m.a)+".");
+  b.push("These figures come from each team's attack and defence strength so far. They are for fun, not cash.");
+  return {t:"Odds and prediction: "+tn(m.h)+" v "+tn(m.a),b:b.join("\n\n")}}
+function slFormUp(m){BR=mkR("fu"+m.k+dsig());var b=[];
+  [m.h,m.a].forEach(function(id){var L=lastRes(id,m,5),g=gl5(id);b.push(L.length?tn(id)+" recent results: "+L.join("; ")+". That is "+g.g+" goals in "+g.n+(g.n===1?" game":" games")+".":tn(id)+" have not played yet this season.")});
+  var x=h2hTxt(m);if(x)b.push(x);
+  return {t:"Form guide: "+tn(m.h)+" v "+tn(m.a),b:b.join("\n\n")}}
+function slStakes(m){BR=mkR("sk"+m.k+dsig());var w=hypPos(m,1,0),dd=hypPos(m,0,0),l=hypPos(m,0,1),b=[];
+  b.push("Assuming a 1\u20130 result, a win for "+tn(m.h)+" would lift them to "+ord(w.h)+" on "+pp(w.hp)+"; a draw would leave them "+ord(dd.h)+" on "+pp(dd.hp)+"; a defeat would see them fall to "+ord(l.h)+" on "+pp(l.hp)+".");
+  b.push("For "+tn(m.a)+", a win would mean "+ord(l.a)+" on "+pp(l.ap)+", a draw "+ord(dd.a)+" on "+pp(dd.ap)+" and a defeat "+ord(w.a)+" on "+pp(w.ap)+".");
+  return {t:"What is at stake: "+tn(m.h)+" v "+tn(m.a),b:b.join("\n\n")}}
+function slWatch(m){BR=mkR("wt"+m.k+dsig());var D=defenders(),b=[];
+  [m.h,m.a].forEach(function(id){var s=plOf(id),dd=null;D.forEach(function(q){if(q.team===id)dd=q});b.push(s&&dd?pn(id)+" ("+tn(id)+") has "+s.g+(s.g===1?" goal":" goals")+" in "+s.mp+" played, ranking "+ord(s.rk)+" for the Golden Boot, and has kept "+dd.cs+" clean sheet"+(dd.cs===1?"":"s")+".":pn(id)+" ("+tn(id)+") has yet to play this season.")});
+  var x=h2hTxt(m);if(x)b.push(x);
+  return {t:"Players to watch: "+pn(m.h)+" v "+pn(m.a),b:b.join("\n\n")}}
+
+/* group every story for one game into a swipeable set */
+function setFor(m){var pl=isPl(m),f=pl?[botMatch,slImpact,slPlayers,slForm,slTalk,slNext]:[botPrev,slOdds,slFormUp,slStakes,slWatch],tg=pl?["Match report","Table impact","Players","Form check","Talking points","What is next"]:["Preview","Odds and prediction","Form guide","What is at stake","Players to watch"],o=[];
+  f.forEach(function(fn,i){var x=null;try{x=fn(m)}catch(e){}if(x&&x.b)o.push({tag:tg[i],t:noEmo(x.t),b:noEmo(x.b)})});return o}
+function grpFor(m){var d=S.dates[m.ri],pl=isPl(m),r=S.res[m.k];return {id:"g"+m.k,kind:pl?"m":"p",k:m.k,head:tn(m.h)+(pl?" "+r[0]+"\u2013"+r[1]+" ":" v ")+tn(m.a),sub:"Matchday "+(m.ri+1)+(d?" \u00b7 "+fmtShort(d):""),slides:setFor(m)}}
+function leagueGrp(){var s=[];[["Roundup",botRound],["Table Watch",botTable],["Golden Boot",botScorers],["Form Watch",botForm],["Odds Desk",botOdds]].forEach(function(d){var x=null;try{x=d[1]()}catch(e){}if(x)s.push({tag:d[0],t:noEmo(x.t),b:noEmo(x.b)})});
+  return s.length?{id:"gl",kind:"l",k:"",head:"League news",sub:"Table, scorers, form and odds",slides:s}:null}
+var GC={};
+function newsroom(){var k=dsig();if(ROOMK===k)return ROOM;GC={};
+  var L=fxList(),out=[],lg=leagueGrp();if(lg)out.push(lg);
+  L.filter(isPl).sort(chronCmp).reverse().forEach(function(m){out.push({id:"g"+m.k,kind:"m",m:m})});
+  L.filter(isUp).sort(chronCmp).forEach(function(m){out.push({id:"g"+m.k,kind:"p",m:m})});
   ROOM=out;ROOMK=k;return out}
-function artCard(a){var ps=a.b.split("\n\n"),open=nx[a.id],pr=function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>"};
-  return "<article class='nwa'><div class='nwt'><span class='bt'>"+esc(a.tag)+"</span><span>"+esc(a.when||"")+"</span></div><h3>"+esc(a.t)+"</h3>"+(open?ps.map(pr).join(""):pr(ps[0]))+
-  "<div class='nwf'>"+(ps.length>1?"<button data-nx='"+a.id+"'>"+(open?"Show less":"Read full story")+"</button>":"")+(a.k&&cur.v!=="match"?"<button data-gom='"+a.k+"'>Match page</button>":"")+(admin&&a.k?"<button class='go' data-nwpub='"+a.k+"'>Post to match page</button>":"")+"</div></article>"}
-var NFS=[["all","All"],["m","Reports"],["p","Previews"],["t","Table"],["s","Players"],["f","Form"],["o","Odds"],["r","Roundup"]];
+function grpOf(it){return it.slides?it:(GC[it.id]||(GC[it.id]=grpFor(it.m)))}
+function grpCard(g){var n=g.slides.length,pr=function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>"};
+  return "<section class='nwg'><div class='nwgh'><b>"+esc(g.head)+"</b><span>"+esc(g.sub)+" \u00b7 "+n+(n===1?" story":" stories")+(n>1?" \u00b7 swipe \u2192":"")+"</span></div><div class='nwx'>"+g.slides.map(function(a,i){
+    return "<article class='nwa'><div class='nwt'><span class='bt'>"+esc(a.tag)+"</span><span>"+(i+1)+" / "+n+"</span></div><h3>"+esc(a.t)+"</h3>"+a.b.split("\n\n").map(pr).join("")+
+    "<div class='nwf'>"+(g.k&&cur.v!=="match"&&i===0?"<button data-gom='"+g.k+"'>Match page</button>":"")+(admin&&g.k?"<button class='go' data-nwpub='"+g.k+"|"+i+"'>Post to match page</button>":"")+"</div></article>"}).join("")+"</div></section>"}
+var NFS=[["all","All"],["m","Results"],["p","Upcoming"],["l","League"]];
 function vNews(){
-  var R=newsroom(),L=R.filter(function(a){return nf==="all"||a.bot===nf});
+  var R=newsroom(),L=R.filter(function(a){return nf==="all"||a.kind===nf});
   return "<div class='flt'>"+NFS.map(function(o){return "<button data-nf='"+o[0]+"' class='"+(nf===o[0]?"on":"")+"'>"+o[1]+"</button>"}).join("")+"</div>"+
-  "<div class='note' style='margin:0 2px 10px'>Written automatically by the DLS Newsroom bots from live results, the table, fixtures, scorers and odds. Stories update when scores change.</div>"+
-  (L.length?"<div class='nwl'>"+L.slice(0,nl).map(artCard).join("")+"</div>"+(L.length>nl?"<div class='nwf' style='justify-content:center;margin-top:12px'><button data-nm='1'>Show more stories ("+(L.length-nl)+" left)</button></div>":""):"<p class='empty'>No stories yet. The bots start writing as soon as results are published.</p>")+(nwm?"<div class='note'>"+esc(nwm)+"</div>":"")}
-async function nwPublish(k){
-  var m=FX()[k],a,x;if(!admin||!m)return;a=artFor(m);
-  try{await addDoc(collection(db,"news"),{k:k,title:a.t.slice(0,120),body:cutB(a.b),src:"DLS Newsroom",img:"",t:Date.now()});nwm="Posted to the match page."}
+  "<div class='note' style='margin:0 2px 10px'>Every game has several stories written by the DLS Newsroom bots from live results, the table, scorers and odds. Swipe each game's stories sideways.</div>"+
+  (L.length?"<div class='nwl'>"+L.slice(0,nl).map(function(it){return grpCard(grpOf(it))}).join("")+"</div>"+(L.length>nl?"<div class='nwf' style='justify-content:center;margin-top:12px'><button data-nm='1'>Show more games ("+(L.length-nl)+" left)</button></div>":""):"<p class='empty'>No stories yet. The bots start writing as soon as results are published.</p>")+(nwm?"<div class='note'>"+esc(nwm)+"</div>":"")}
+async function nwPublish(arg){
+  var p=String(arg).split("|"),k=p[0],m=FX()[k],sl;if(!admin||!m)return;sl=setFor(m)[+p[1]||0];if(!sl)return;
+  try{await addDoc(collection(db,"news"),{k:k,title:sl.t.slice(0,120),body:cutB(sl.b),src:"DLS Newsroom",img:"",t:Date.now()});nwm="Posted to the match page."}
   catch(e){nwm=e&&e.code==="permission-denied"?"Not allowed yet. The news rule needs adding in Firestore rules.":"Could not post. Try again."}
   renderView()}
 document.getElementById("view").addEventListener("click",function(e){var b;
-  if((b=e.target.closest("[data-nm]"))){nl+=12;renderView();return}
-  if((b=e.target.closest("[data-nf]"))){nf=b.getAttribute("data-nf");nl=12;renderView();return}
-  if((b=e.target.closest("[data-nx]"))){var id=b.getAttribute("data-nx");nx[id]=!nx[id];renderView();return}
+  if((b=e.target.closest("[data-nm]"))){nl+=6;renderView();return}
+  if((b=e.target.closest("[data-nf]"))){nf=b.getAttribute("data-nf");nl=6;renderView();return}
   if((b=e.target.closest("[data-gom]"))){location.hash="match-"+b.getAttribute("data-gom");return}
   if(admin&&(b=e.target.closest("[data-nwpub]")))nwPublish(b.getAttribute("data-nwpub"))});
 function newsGen(m){var x=botMatch(m);return {t:noEmo(x.t).slice(0,120),b:cutB(noEmo(x.b))}}
@@ -1630,7 +1708,7 @@ function vMatch(k){
   if(!m)return h+"<p class='empty'>Match not found.</p>";
   h+=resCard(m,null)+
     "<div class='flt' style='margin-top:4px'><button data-go='team-"+m.h+"'>"+esc(nm(m.h))+"</button><button data-go='team-"+m.a+"'>"+esc(nm(m.a))+"</button></div>";
-  newsSub(k);h+="<h2 class='tps'>Newsroom</h2>"+artCard(artFor(m))+newsHTML();
+  newsSub(k);h+="<h2 class='tps'>Newsroom</h2>"+grpCard(grpFor(m))+newsHTML();
   if(S.legs===2){
     var o=fxList().filter(function(x){return x.pk===m.pk&&x.k!==m.k})[0];
     if(o)h+="<h2 class='tps'>Other leg</h2>"+card(o)+aggHTML(m.pk);
