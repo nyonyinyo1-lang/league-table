@@ -624,6 +624,54 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .cfx-x{margin-top:6px;border:0;border-radius:999px;padding:14px 38px;font-weight:800;font-size:15px;background:linear-gradient(135deg,#ffe27a,#f5b800);color:#3d2f00;box-shadow:0 8px 24px rgba(245,184,0,.45);opacity:0;animation:cfxup .6s 3.6s ease both}
 @media (max-height:560px){.cfx-trophy{font-size:48px}.cfx-in{gap:6px}.cfx-stats div{padding:6px 12px}.cfx-stats b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){#champfx,.cfx-rays,.cfx-kick,.cfx-trophy,.cfx-logo,.cfx-title span,.cfx-name,.cfx-stats,.cfx-sub,.cfx-x{animation:none!important;opacity:1!important}.cfx-flash{display:none}}
+
+/* ===== glossy mirrored betting cards ===== */
+.br,.bt,.jpr,.lbr,.bet{position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(255,255,255,.9);border-radius:22px;margin:0 0 14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.98) 0%,#eef3ff 38%,#dde7fb 50%,#f3f6ff 52%,#fff 100%);
+  box-shadow:0 1px 0 #fff inset,0 -1px 0 rgba(26,86,200,.12) inset,0 10px 24px rgba(16,24,40,.14),0 2px 4px rgba(16,24,40,.08)}
+.br{padding:14px 14px 4px;border-bottom:1px solid rgba(255,255,255,.9)}
+.br.pa{border-left:4px solid #ffd600}
+.bt{padding:15px 18px}
+.jpr{padding:12px 14px}
+.lbr{padding:12px 14px}
+/* top gloss band */
+.br::before,.bt::before,.jpr::before,.lbr::before,.bet::before,.jpb::before,.jph::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;z-index:-1;pointer-events:none;border-radius:inherit;border-bottom-left-radius:60% 22%;border-bottom-right-radius:60% 22%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.12))}
+/* moving mirror sheen */
+.br::after,.bt::after,.jpr::after,.jpb::after,.jph::after{content:"";position:absolute;top:-20%;left:-70%;width:38%;height:140%;z-index:-1;pointer-events:none;transform:skewX(-20deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:mirsh 6s ease-in-out infinite}
+.jpr::after{animation-delay:1.5s}.bt::after{animation-delay:3s}
+@keyframes mirsh{0%,55%{left:-70%}100%{left:140%}}
+/* glossy odds buttons */
+.ob{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.95);background:linear-gradient(180deg,#fff 0,#eef2fb 48%,#d9e3f7 52%,#f4f7ff 100%);box-shadow:0 1px 0 #fff inset,0 3px 8px rgba(16,24,40,.16)}
+.ob::before{content:"";position:absolute;left:8%;right:8%;top:2px;height:42%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));pointer-events:none}
+.ob.on{background:linear-gradient(180deg,#fff0a0 0,#ffd600 48%,#f0b800 52%,#ffe45c 100%);box-shadow:0 1px 0 #fff8 inset,0 4px 12px rgba(224,168,0,.5)}
+.ob:active:not(:disabled){transform:scale(.96)}
+.jbt{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff 0,#eef2fb 48%,#d9e3f7 52%,#f4f7ff 100%);box-shadow:0 1px 0 #fff inset,0 3px 8px rgba(16,24,40,.14)}
+.jbt.on{background:var(--grad)}.jbt.won{background:var(--W)}.jbt.lost{background:var(--L)}
+/* hero cards: glass plus a mirrored reflection underneath */
+.jpb,.jph{margin-bottom:34px;border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 10px 26px rgba(16,24,40,.22);-webkit-box-reflect:below 3px linear-gradient(transparent 62%,rgba(255,255,255,.38))}
+.jpb::before,.jph::before{z-index:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
+.jpb>*,.jph>*{position:relative;z-index:1}
+.jpb i{position:absolute}
+.jpb::after,.jph::after{z-index:0}
+.pst,.ppts{background:linear-gradient(180deg,#fff0a0 0,#ffd600 50%,#f0b800 52%,#ffe45c 100%);box-shadow:0 1px 0 #fff8 inset,0 3px 10px rgba(224,168,0,.4)}
+.bhd{border-top:0}
+@media (prefers-reduced-motion:reduce){.br::after,.bt::after,.jpr::after,.jpb::after,.jph::after{animation:none;display:none}}
+
+/* ===== simple header ===== */
+.hd{padding:16px 2px 4px}
+.hd::after{display:none}
+.hd h1.ttl{margin:0;font-size:15px;font-weight:600;letter-spacing:.2px;line-height:1.3;color:var(--tx);background:none;-webkit-text-fill-color:initial}
+.hd .sub{margin-top:4px;font-size:11px}
+.trace{background:none;border:0;box-shadow:none;border-radius:0;padding:0 2px;margin:2px 0 12px;font-size:12px;gap:8px}
+.trace span{font-size:14px!important}
+
+/* ===== achievement badges: thin gold line, glossy mirror finish ===== */
+.sbd{gap:10px}
+.sbd span{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.2px;color:#0b2a6f;border:0;
+  background:linear-gradient(180deg,#fff 0,#eef3ff 46%,#cddbf6 50%,#e9f0ff 100%);
+  box-shadow:0 0 0 1px rgba(245,184,0,.75),0 1px 0 #fff inset,0 -1px 0 rgba(26,86,200,.15) inset,0 4px 12px rgba(16,24,40,.14)}
+.sbd span::before{content:"";position:absolute;left:8px;right:8px;top:1px;height:46%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.1));z-index:-1}
+.sbd .sh{position:absolute;top:-30%;left:0;width:34%;height:160%;z-index:1;pointer-events:none;transform:translateX(-130%) skewX(-20deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent)}
 </style>
 </head>
 <body>
@@ -635,8 +683,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 </div>
 
 <header class="hd" id="hd">
-  <img class="logo" src="logo.png" alt="DLS Champions League" width="720" height="480">
-  <h1 class="sr">DLS Champions League</h1>
+  <h1 class="ttl">DLS Champions League</h1>
   <div class="sub" id="sub"></div>
 </header>
 <nav class="chips" id="chips" aria-label="League sections">
@@ -878,7 +925,7 @@ function champBanner(){var c=champion(),T=table(),i,cf="";
   if(!c){
     if(!T.length||!fxList().some(isPl))return "";
     var x=T[0],y=T[1],gap=y?x.pts-y.pts:0;
-    return "<div class='trace'><span style='font-size:22px'>\ud83c\udfc6</span><div><b>Title race</b> \u00b7 "+esc(nm(x.i))+" leads"+(y?(gap?" by "+gap+" pt"+(gap===1?"":"s"):" on goal difference"):"")+". The champion is announced automatically when the title is clinched or the league ends on "+SEASON_END_TXT+".</div></div>"}
+    return "<div class='trace'><span style='font-size:22px'>\ud83c\udfc6</span><div><b>Title race</b> \u00b7 "+esc(nm(x.i))+" leads"+(y?(gap?" by "+gap+" pt"+(gap===1?"":"s"):" on goal difference"):"")+". The champion is announced automatically.</div></div>"}
   for(i=0;i<16;i++)cf+="<i></i>";
   return "<div class='champ'><div class='cf'>"+cf+"</div><i class='cr'>\ud83d\udc51</i><small>League champions</small><div class='cn'>"+badge(c.id)+"<b>"+esc(nm(c.id))+"</b></div><span>"+c.pts+" points \u00b7 "+c.p+" played \u00b7 "+champWhy(c)+"</span><br><button class='rp' data-champ='replay'>\ud83c\udf89 Replay celebration</button></div>"}
 function cfxRun(tc){
@@ -1175,7 +1222,15 @@ function teamBadges(i,P,T,x,pos){
   if(n>=2&&x.ga===mng)out.push("\ud83e\uddf1 Best defence ("+x.ga+" conceded)");
   if(big)out.push("\ud83d\udca5 Won by 3+ goals");
   return out}
-function sbdHTML(b){return b.length?"<div class='sbd'>"+b.map(function(t){return "<span>"+esc(t)+"</span>"}).join("")+"</div>":""}
+function sbdHTML(b){return b.length?"<div class='sbd'>"+b.map(function(t){return "<span>"+esc(t)+"<u class='sh'></u></span>"}).join("")+"</div>":""}
+/* achievement badges take turns: one shine + glow at a time, then a pause, then round again */
+function badgeFx(){
+  var bs=document.querySelectorAll("#view .sbd span"),n=bs.length,step=1100,cyc=n*step+2200,GL="0 0 0 1px rgba(245,184,0,.75),0 1px 0 #fff inset,0 -1px 0 rgba(26,86,200,.15) inset,";
+  if(RM||!n||!document.body.animate)return;
+  function f(t){return Math.min(.999,t/cyc)}
+  Array.prototype.forEach.call(bs,function(el,i){var sh=el.querySelector(".sh"),o=i*step;if(!sh||!el.animate)return;
+    sh.animate([{transform:"translateX(-130%) skewX(-20deg)",offset:0},{transform:"translateX(-130%) skewX(-20deg)",offset:f(o)},{transform:"translateX(420%) skewX(-20deg)",offset:f(o+900)},{transform:"translateX(420%) skewX(-20deg)",offset:1}],{duration:cyc,iterations:Infinity});
+    el.animate([{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:0},{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:f(o)},{transform:"scale(1.06)",boxShadow:GL+"0 0 22px rgba(245,184,0,.75)",offset:f(o+350)},{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:f(o+1000)},{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:1}],{duration:cyc,iterations:Infinity})})}
 function h2hHTML(i){
   var opps=S.ids.filter(function(id){return id!==i});if(!opps.length)return "";
   var L=fxList().filter(function(m){return m.h===i||m.a===i});
@@ -1259,7 +1314,7 @@ function renderView(){
   if(cur.v==="predict")pSync();
   drawSlip();postRender(pre);
   document.title=(isT?nm(cur.i)+" | ":"")+"DLS Champions League";
-  champCheck();
+  champCheck();badgeFx();
 }
 
 /* ---------- free-to-play predictions (virtual points, no cash) ---------- */
