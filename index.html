@@ -707,6 +707,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .nwx::-webkit-scrollbar{display:none}
 .nwx .nwa{flex:0 0 88%;max-width:440px;scroll-snap-align:start;align-content:start}
 .nwx .nwa:only-child{flex-basis:100%;max-width:none}
+.shc{display:grid;gap:8px}.shr{display:flex;gap:8px}.shr select{flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--bd);font:inherit;background:#fff}.shr input{width:64px;padding:10px;text-align:center;border-radius:12px;border:1px solid var(--bd);font:inherit}.shc img{width:100%;max-height:130px;object-fit:cover;border-radius:12px}.shu{display:block;text-align:center;padding:12px;border-radius:14px;cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
@@ -852,7 +853,7 @@ function card(m,f){
   function side(t,sc,win,lose){
     return "<div class='sd"+(lose?" lo":"")+(f===t?" me":"")+"'><span class='tm'>"+badge(t)+"<span class='nm'>"+esc(nm(t))+"</span></span><span class='sc'>"+(pl?sc:"")+"</span><span class='mk'>"+(win?"<s></s>":"")+"</span></div>";
   }
-  var st=pl?"<b>FT</b><span>"+esc(dv)+"</span>":"<b>"+(tv?esc(tv):"TBC")+"</b><span>"+esc(dv||"Date TBC")+"</span>";
+  var st=pl?"<b>FT</b><span>"+esc(pwhen(m,1)||dv)+"</span>":"<b>"+(tv?esc(tv):"TBC")+"</b><span>"+esc(dv||"Date TBC")+"</span>";
   if(S.legs===2&&m.lg)st+="<small>Leg "+m.lg+" of 2</small>";
   if(f!=null){
     if(pl){var mine=f===m.h?h-a:a-h,c=mine>0?"W":mine<0?"L":"D";st+="<u class='"+c+"'>"+c+"</u>"}
@@ -1231,7 +1232,7 @@ function scLines(k,t){var o=S.sc&&S.sc[k],a=o&&o[t]||[];return a.length?"<div cl
 function resCard(m,f){
   var pl=isPl(m),r=S.res[m.k]||["",""],d=S.dates[m.ri]||"",t=S.times[m.k]||"",
   hh=+r[0],aa=+r[1],hw=pl&&hh>aa,aw=pl&&aa>hh,
-  meta="DLS Champions League \u00b7 "+(d?fmtShort(d)+(t?", "+t:""):(pl?"Full time":"Date TBC")),
+  meta="DLS Champions League \u00b7 "+(pl&&pwhen(m)?pwhen(m):(d?fmtShort(d)+(t?", "+t:""):(pl?"Full time":"Date TBC"))),
   out=pl?(hw||aw?((hw&&f===m.h)||(aw&&f===m.a)?"Win":"Defeat"):"Draw"):"";
   return "<div class='rc' data-mk='"+m.k+"'><div class='rcm'>"+esc(meta)+"</div><div class='rct'><div class='rct1'>"+bigBadge(m.h,hw)+
     (pl?"<div class='rcv'>"+hh+" \u2013 "+aa+"</div>":"<div class='rcv vs'>vs</div>")+bigBadge(m.a,aw)+"</div>"+
@@ -1349,7 +1350,7 @@ function newsRender(){var ae=document.activeElement;if(cur.v!=="match")return;if
 function ago(t){var s=Math.max(0,(Date.now()-t)/1000),m,h,d;if(s<60)return "Just now";m=Math.floor(s/60);if(m<60)return m+" min ago";h=Math.floor(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");d=Math.floor(h/24);if(d<7)return d+(d===1?" day ago":" days ago");try{return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
 function newsCard(n){
   return "<article class='nwk'>"+(n.img?"<img src='"+n.img+"' alt='' loading='lazy'>":"")+"<div class='nwb'><h3>"+esc(n.title||"Match update")+"</h3>"+(n.body?"<p>"+esc(n.body).replace(/\n/g,"<br>")+"</p>":"")+
-  "<div class='nwm'><span>"+ago(n.t)+(n.src?" \u00b7 "+esc(n.src):"")+"</span>"+(admin?"<button class='nwd"+(nw.del===n.id?" arm":"")+"' data-nwdel='"+esc(n.id)+"'>"+(nw.del===n.id?"Tap to confirm":"Delete")+"</button>":"")+"</div></div></article>"}
+  "<div class='nwm'><span>"+(function(){var mm=NEWSK&&FX()[NEWSK];return mm&&isPl(mm)&&S.rt[mm.k]?whenStr(mTime(mm)):whenStr(n.t)})()+(n.src?" \u00b7 "+esc(n.src):"")+"</span>"+(admin?"<button class='nwd"+(nw.del===n.id?" arm":"")+"' data-nwdel='"+esc(n.id)+"'>"+(nw.del===n.id?"Tap to confirm":"Delete")+"</button>":"")+"</div></div></article>"}
 function newsComposer(){
   return "<div class='card nwc'><h2>Post news for this match</h2>"+
   "<label class='nwup'>"+(nw.img?"<img src='"+nw.img+"' alt=''>":"<span>Tap to add a photo or screenshot</span>")+"<input type='file' accept='image/*' data-nwf='file' hidden></label>"+
@@ -1378,7 +1379,7 @@ async function newsPost(){
   var t=nw.t.trim();
   if(!t&&!nw.img){nw.msg="Add a headline or a photo first.";renderView();return}
   nw.busy=true;nw.msg="";renderView();
-  try{await addDoc(collection(db,"news"),{k:cur.k,title:t,body:nw.b.trim(),src:nw.s.trim()||"DLS Champions League",img:nw.img||"",t:Date.now()});
+  try{await addDoc(collection(db,"news"),{k:cur.k,title:t,body:nw.b.trim(),src:nw.s.trim()||"DLS Champions League",img:nw.img||"",t:(function(){var mm=FX()[cur.k];return (mm&&isPl(mm)&&mTime(mm))||Date.now()})()});
     nw.t="";nw.b="";nw.img="";nw.msg="Posted."}
   catch(e){nw.msg=e&&e.code==="permission-denied"?"Not allowed yet. The news rule needs adding in Firestore rules.":"Could not post. Check your connection and try again."}
   nw.busy=false;renderView()}
@@ -1670,7 +1671,7 @@ function slWatch(m){BR=mkR("wt"+m.k+dsig());var D=defenders(),b=[];
 /* group every story for one game into a swipeable set */
 function setFor(m){var pl=isPl(m),f=pl?[botMatch,slImpact,slPlayers,slForm,slTalk,slNext]:[botPrev,slOdds,slFormUp,slStakes,slWatch],tg=pl?["Match report","Table impact","Players","Form check","Talking points","What is next"]:["Preview","Odds and prediction","Form guide","What is at stake","Players to watch"],o=[];
   f.forEach(function(fn,i){var x=null;try{x=fn(m)}catch(e){}if(x&&x.b)o.push({tag:tg[i],t:noEmo(x.t),b:noEmo(x.b)})});return o}
-function grpFor(m){var d=S.dates[m.ri],pl=isPl(m),r=S.res[m.k];return {id:"g"+m.k,kind:pl?"m":"p",k:m.k,head:tn(m.h)+(pl?" "+r[0]+"\u2013"+r[1]+" ":" v ")+tn(m.a),sub:"Matchday "+(m.ri+1)+(d?" \u00b7 "+fmtShort(d):""),slides:setFor(m)}}
+function grpFor(m){var d=S.dates[m.ri],pl=isPl(m),r=S.res[m.k];return {id:"g"+m.k,kind:pl?"m":"p",k:m.k,head:tn(m.h)+(pl?" "+r[0]+"\u2013"+r[1]+" ":" v ")+tn(m.a),sub:"Matchday "+(m.ri+1)+(function(){var w=pl?pwhen(m):"";return w?" \u00b7 "+w:(d?" \u00b7 "+fmtShort(d)+(S.times[m.k]?", "+S.times[m.k]:""):"")})(),slides:setFor(m)}}
 function leagueGrp(){var s=[];[["Roundup",botRound],["Table Watch",botTable],["Golden Boot",botScorers],["Form Watch",botForm],["Odds Desk",botOdds]].forEach(function(d){var x=null;try{x=d[1]()}catch(e){}if(x)s.push({tag:d[0],t:noEmo(x.t),b:noEmo(x.b)})});
   return s.length?{id:"gl",kind:"l",k:"",head:"League news",sub:"Table, scorers, form and odds",slides:s}:null}
 var GC={};
@@ -1692,7 +1693,7 @@ function vNews(){
   (L.length?"<div class='nwl'>"+L.slice(0,nl).map(function(it){return grpCard(grpOf(it))}).join("")+"</div>"+(L.length>nl?"<div class='nwf' style='justify-content:center;margin-top:12px'><button data-nm='1'>Show more games ("+(L.length-nl)+" left)</button></div>":""):"<p class='empty'>No stories yet. The bots start writing as soon as results are published.</p>")+(nwm?"<div class='note'>"+esc(nwm)+"</div>":"")}
 async function nwPublish(arg){
   var p=String(arg).split("|"),k=p[0],m=FX()[k],sl;if(!admin||!m)return;sl=setFor(m)[+p[1]||0];if(!sl)return;
-  try{await addDoc(collection(db,"news"),{k:k,title:sl.t.slice(0,120),body:cutB(sl.b),src:"DLS Newsroom",img:"",t:Date.now()});nwm="Posted to the match page."}
+  try{await addDoc(collection(db,"news"),{k:k,title:sl.t.slice(0,120),body:cutB(sl.b),src:"DLS Newsroom",img:"",t:(isPl(m)&&mTime(m))||Date.now()});nwm="Posted to the match page."}
   catch(e){nwm=e&&e.code==="permission-denied"?"Not allowed yet. The news rule needs adding in Firestore rules.":"Could not post. Try again."}
   renderView()}
 document.getElementById("view").addEventListener("click",function(e){var b;
@@ -2096,6 +2097,95 @@ function adList(){
   if(!any)h="<div class='adnone'>"+(q?"No match found for \u201c"+esc(q)+"\u201d.":ad.f==="todo"?"All games have been played.":"No matches here.")+"</div>";
   else if(q)h="<div class='adnote'>Showing all matches for \u201c"+esc(q)+"\u201d, played or not.</div>"+h;
   return h}
+function eatNow(){var n=new Date(),o={timeZone:"Africa/Nairobi"},d,t;
+  try{d=n.toLocaleDateString("en-CA",o);t=n.toLocaleTimeString("en-GB",{timeZone:"Africa/Nairobi",hour:"2-digit",minute:"2-digit",hour12:false}).replace(/^24/,"00")}catch(e){d=n.toISOString().slice(0,10);t=n.toISOString().slice(11,16)}return {d:d,t:t}}
+function whenStr(t){try{return new Date(t).toLocaleString("en-GB",{timeZone:"Africa/Nairobi",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})}catch(e){return ago(t)}}
+function pwhen(m,sh){var k=m.k,t,o={timeZone:"Africa/Nairobi",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false};if(!isPl(m))return "";
+  if(S.rt[k]){t=+S.rt[k];if(!sh)o.weekday="short";try{return new Date(t).toLocaleString("en-GB",o)}catch(e){return ""}}
+  var d=S.dates[m.ri];return d?(sh?fmtShort(d).replace(/^\w+ /,""):fmtShort(d))+(S.times[k]?", "+S.times[k]:""):""}
+function stampPlayed(m,force,e){e=e||eatNow();var others=fxList().filter(function(x){return x.ri===m.ri&&x.k!==m.k&&isPl(x)}).length,v=Date.parse(e.d+"T"+e.t+":00+03:00");
+  if(!isNaN(v)&&(force||!S.rt[m.k]))S.rt[m.k]=v;
+  if(force||!S.times[m.k])S.times[m.k]=e.t;
+  if(!S.dates[m.ri]||(force&&!others))S.dates[m.ri]=e.d}
+/* ---------- screenshot scanner: read the DLS full-time screen and fill in the result ---------- */
+var SH={items:[],n:0},SHK="dls_ocr_alias",SHA={};
+try{SHA=JSON.parse(localStorage.getItem(SHK)||"{}")||{}}catch(e){}
+function nrm(s){return String(s).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=1;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function guessTeam(txt){var n=nrm(txt),best=-1,bs=0,tk;if(!n)return -1;
+  if(SHA[n]!=null&&S.ids.indexOf(SHA[n])>=0)return SHA[n];
+  tk=n.split(" ").filter(function(x){return x.length>1&&x!=="fc"});if(!tk.length)return -1;
+  S.ids.forEach(function(id){var nt=nrm(nm(id)).split(" ").filter(function(x){return x.length>1&&x!=="fc"}),sc=0;
+    tk.forEach(function(w){var b=0;nt.forEach(function(v){var q=v===w?2:(w.length>3&&v.length>3&&lev(w,v)<=1)?1.5:(w.length>3&&v.length>3&&(v.indexOf(w)>=0||w.indexOf(v)>=0))?1:0;if(q>b)b=q});sc+=b});
+    sc/=tk.length;if(sc>bs){bs=sc;best=id}});
+  return bs>=.8?best:-1}
+function shFx(it){if(it.l<0||it.r<0||it.l===it.r)return null;
+  var L=fxList().filter(function(x){return (x.h===it.l&&x.a===it.r)||(x.h===it.r&&x.a===it.l)}),u=L.filter(isUp)[0];
+  return u||L.filter(function(x){return x.h===it.l})[0]||L[0]||null}
+function shLoad(){return new Promise(function(res,rej){if(window.Tesseract)return res();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=function(){res()};s.onerror=function(){rej(new Error("load"))};document.head.appendChild(s)})}
+function shPrep(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("img"))};
+  im.onload=function(){var W=im.naturalWidth,H=im.naturalHeight,sc=Math.min(1,1800/W),cw=Math.round(W*sc),ch=Math.round(H*sc*.28),c=document.createElement("canvas"),g,d,i,y,v,t,th;
+    c.width=cw;c.height=ch;g=c.getContext("2d");g.drawImage(im,0,0,W,H*.28,0,0,cw,ch);
+    t=document.createElement("canvas");t.width=240;t.height=Math.max(1,Math.round(240*H/W));t.getContext("2d").drawImage(im,0,0,t.width,t.height);th=t.toDataURL("image/jpeg",.6);
+    d=g.getImageData(0,0,cw,ch);for(i=0;i<d.data.length;i+=4){y=.3*d.data[i]+.59*d.data[i+1]+.11*d.data[i+2];v=y>165?0:255;d.data[i]=d.data[i+1]=d.data[i+2]=v}g.putImageData(d,0,0);
+    URL.revokeObjectURL(u);res({c:c,th:th})};im.src=u})}
+function shParse(data){var W=(data.words||[]).map(function(w){var t=String(w.text||"").replace(/[^0-9A-Za-z:]/g,"");return {t:t,c:w.confidence,x0:w.bbox.x0,x1:w.bbox.x1,h:w.bbox.y1-w.bbox.y0,yc:(w.bbox.y0+w.bbox.y1)/2}}),dg,yc,h,lf=[],rt=[];
+  dg=W.filter(function(w){return /^\d{1,2}$/.test(w.t)&&w.c>=50}).sort(function(a,b){return b.h-a.h}).slice(0,2);
+  if(dg.length<2)return {l:"",r:"",ls:"",rs:""};
+  dg.sort(function(a,b){return a.x0-b.x0});yc=(dg[0].yc+dg[1].yc)/2;h=(dg[0].h+dg[1].h)/2;
+  W.forEach(function(w){if(w.c<60||!/[A-Za-z]/.test(w.t)||w.t.indexOf(":")>=0||Math.abs(w.yc-yc)>h*.4)return;
+    if(w.x1<=dg[0].x0+5)lf.push(w);else if(w.x0>=dg[1].x1-5)rt.push(w)});
+  var j=function(a){return a.sort(function(p,q){return p.x0-q.x0}).map(function(w){return w.t}).join(" ")};
+  return {l:j(lf),r:j(rt),ls:dg[0].t,rs:dg[1].t}}
+async function shScan(files){
+  var list=Array.prototype.slice.call(files),its,wk=null,i,it,p,r,o;if(!list.length)return;
+  its=list.map(function(){var e=eatNow();return {dt:e.d,tm:e.t,edt:false,id:++SH.n,st:"wait",l:-1,r:-1,ls:"",rs:"",lt:"",rt:"",th:"",msg:"Waiting..."}});
+  SH.items=its.concat(SH.items);renderView();
+  try{await shLoad();wk=await Tesseract.createWorker("eng");try{await wk.setParameters({tessedit_pageseg_mode:"11"})}catch(e){}}
+  catch(e){its.forEach(function(x){x.st="ok";x.msg="Could not start the reader. It needs an internet connection the first time. Fill in the result by hand."});renderView();return}
+  for(i=0;i<its.length;i++){it=its[i];it.msg="Reading...";renderView();
+    try{p=await shPrep(list[i]);it.th=p.th;r=await wk.recognize(p.c);o=shParse(r.data);it.lt=o.l;it.rt=o.r;it.ls=o.ls;it.rs=o.rs;it.l=guessTeam(o.l);it.r=guessTeam(o.r);
+      it.msg=o.ls===""?"Could not read the score. Type it in.":(it.l<0||it.r<0?"Pick the team"+(it.l<0&&it.r<0?"s":"")+" below.":"")}
+    catch(e){it.msg="Could not read this image. Fill in the details."}
+    it.st="ok";renderView()}
+  try{await wk.terminate()}catch(e){}}
+function shCard(it){
+  var m=shFx(it),opts=function(sel){return "<option value='-1'>Choose team</option>"+S.ids.map(function(id){return "<option value='"+id+"'"+(id===sel?" selected":"")+">"+esc(nm(id))+"</option>"}).join("")},st="";
+  if(it.st==="done")return "<div class='card shc'><div class='note'>"+esc(it.msg)+"</div><div class='row'><button data-shdel='"+it.id+"'>Dismiss</button></div></div>";
+  if(it.st==="wait")st="Waiting...";
+  else if(it.l<0||it.r<0)st="Pick both teams.";else if(it.l===it.r)st="Pick two different teams.";
+  else if(!m)st="These two teams do not play each other in this league.";
+  else st="Matchday "+(m.ri+1)+(isPl(m)?". This game already has a result ("+S.res[m.k][0]+"\u2013"+S.res[m.k][1]+"). Saving replaces it.":". Ready to save.");
+  return "<div class='card shc'>"+(it.th?"<img src='"+it.th+"' alt=''>":"")+(it.lt||it.rt?"<div class='note'>Read from the picture: "+esc(it.lt||"?")+" "+esc(it.ls)+" \u2013 "+esc(it.rs)+" "+esc(it.rt||"?")+"</div>":"")+
+  "<div class='shr'><select data-shf='l' data-id='"+it.id+"'>"+opts(it.l)+"</select><input data-shf='ls' data-id='"+it.id+"' type='number' inputmode='numeric' min='0' value='"+esc(it.ls)+"'></div>"+
+  "<div class='shr'><select data-shf='r' data-id='"+it.id+"'>"+opts(it.r)+"</select><input data-shf='rs' data-id='"+it.id+"' type='number' inputmode='numeric' min='0' value='"+esc(it.rs)+"'></div>"+
+  "<div class='shr'><input style='flex:1;width:auto' data-shf='dt' data-id='"+it.id+"' type='date' value='"+esc(it.dt)+"' aria-label='Date played'><input style='flex:1;width:auto' data-shf='tm' data-id='"+it.id+"' type='time' value='"+esc(it.tm)+"' aria-label='Time played'></div>"+
+  "<div class='note'>Date and time the game was played (East Africa Time). "+esc(it.msg&&it.st!=="ok"?it.msg:st)+(it.msg&&it.st==="ok"?" "+esc(it.msg):"")+"</div>"+
+  "<div class='row'><button class='go' data-shsave='"+it.id+"'"+(m&&it.st==="ok"?"":" disabled")+">Save result</button><button data-shdel='"+it.id+"'>Remove</button></div></div>"}
+function shotCard(){
+  return "<div class='card shc'><h2>Update from a screenshot</h2><div class='note'>Pick the full-time screen from the game (one or many). The app reads the team names and score, you confirm, and it saves and publishes.</div>"+
+  "<label class='go shu'>Choose screenshot<input type='file' accept='image/*' multiple hidden data-shfile='1'></label></div>"+SH.items.map(shCard).join("")}
+function shGet(id){return SH.items.filter(function(x){return x.id===+id})[0]}
+function shSave(id){
+  var it=shGet(id),m=it&&shFx(it),a,b,hs,as,o,sh=0,sa=0,k;if(!admin||!it||!m)return;
+  if(it.ls===""||it.rs===""||isNaN(+it.ls)||isNaN(+it.rs)){alert("Enter both scores first.");return}
+  a=Math.max(0,Math.floor(+it.ls));b=Math.max(0,Math.floor(+it.rs));hs=it.l===m.h?a:b;as=it.l===m.h?b:a;k=m.k;o=S.sc[k];
+  var wasP=isPl(m);S.res[k]=[hs,as];stampPlayed(m,!wasP||it.edt,{d:it.dt||eatNow().d,t:it.tm||eatNow().t});
+  if(o){(o.h||[]).forEach(function(r){sh+=+r[1]||0});(o.a||[]).forEach(function(r){sa+=+r[1]||0});if(sh>hs||sa>as)delete S.sc[k]}
+  try{if(nrm(it.lt))SHA[nrm(it.lt)]=it.l;if(nrm(it.rt))SHA[nrm(it.rt)]=it.r;localStorage.setItem(SHK,JSON.stringify(SHA))}catch(e){}
+  it.st="done";it.msg="Saved: "+tn(m.h)+" "+hs+"\u2013"+as+" "+tn(m.a)+" (Matchday "+(m.ri+1)+").";
+  dirty();renderView();doPublish("Result saved from screenshot and published.")}
+(function(){var vw=document.getElementById("view");
+  vw.addEventListener("change",function(e){var t=e.target,it;if(!admin||!t.getAttribute)return;
+    if(t.getAttribute("data-shfile")){var f=t.files;if(f&&f.length)shScan(f);t.value="";return}
+    var q=t.getAttribute("data-shf");if(!q)return;it=shGet(t.getAttribute("data-id"));if(!it)return;
+    if(q==="l"||q==="r"){it[q]=+t.value;renderView()}});
+  vw.addEventListener("input",function(e){var t=e.target,q=t.getAttribute&&t.getAttribute("data-shf"),it;if(!admin||(q!=="ls"&&q!=="rs"&&q!=="dt"&&q!=="tm"))return;it=shGet(t.getAttribute("data-id"));if(it){it[q]=t.value;if(q==="dt"||q==="tm")it.edt=true}});
+  vw.addEventListener("click",function(e){var b;if(!admin)return;
+    if((b=e.target.closest("[data-shsave]"))){shSave(b.getAttribute("data-shsave"));return}
+    if((b=e.target.closest("[data-shdel]"))){SH.items=SH.items.filter(function(x){return x.id!==+b.getAttribute("data-shdel")});renderView()}})})();
+
 function vAdmin(){
   var rs=rounds(),L=fxList(),tot=L.length,dn=0,h="",any=false;
   L.forEach(function(m){if(isPl(m))dn++});
@@ -2103,7 +2193,7 @@ function vAdmin(){
   h+="<div class='ads'><div style='display:flex;justify-content:space-between;align-items:baseline'><span><b>"+left+"</b> games left</span><span style='color:var(--mut);font-size:13px'>"+dn+" of "+tot+" played</span></div><div class='adbar'><i style='width:"+(tot?Math.round(dn*100/tot):0)+"%'></i></div></div>";
   h+="<div class='adf'>"+[["todo","To play ("+left+")"],["done","Played ("+dn+")"],["all","All ("+tot+")"]].map(function(f){return "<button data-ad='f' data-v='"+f[0]+"' class='"+(ad.f===f[0]?"on":"")+"'>"+f[1]+"</button>"}).join("")+"</div>";
   h+="<div class='adq'><input id='adq' type='search' enterkeyhint='search' autocomplete='off' autocapitalize='off' spellcheck='false' placeholder='Search teams, e.g. Evance v Blues' value=\""+esc(ad.q)+"\" aria-label='Search matches by team'><button data-ad='qclr' aria-label='Clear search'"+(ad.q?"":" hidden")+">&times;</button></div>";
-  h+=jpAdminCard();
+  h+=shotCard()+jpAdminCard();
   h+="<div id='adlist'>"+adList()+"</div>"+adDL();
   return h;
 }
@@ -2137,7 +2227,7 @@ function vAdmin(){
       ["h","a"].forEach(function(t){sd[t].forEach(function(r){var n=String(r[0]).trim(),g=Math.max(0,Math.floor(+r[1]||0));if(n&&g>0){cl[t].push([n,g]);sm[t]+=g}})});
       if(sm.h>sa){alert("Scorers for "+nm(mm.h)+" add up to "+sm.h+" but the score is "+sa+". Fix the scorers or the score.");return}
       if(sm.a>sb){alert("Scorers for "+nm(mm.a)+" add up to "+sm.a+" but the score is "+sb+". Fix the scorers or the score.");return}
-      S.res[k]=[sa,sb];if(!S.rt[k])S.rt[k]=Date.now();
+      S.res[k]=[sa,sb];stampPlayed(mm,false);
       if(cl.h.length||cl.a.length)S.sc[k]=cl;else delete S.sc[k];
       delete ad.dr[k];delete ad.sd[k];dirty();renderView();doPublish("Result saved and published.");return}
     if(a==="clr"){
