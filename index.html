@@ -672,6 +672,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .sbd .sh{position:absolute;top:-30%;left:0;width:34%;height:160%;z-index:1;pointer-events:none;transform:translateX(-130%) skewX(-20deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent)}
 
 /* one badge on stage at a time */
+.sbw{display:flex;justify-content:center;margin:14px 0 0}.sbw .sbd{margin:0;justify-content:center;width:100%}
 .sbd.fx{display:grid;justify-items:center;align-items:center;min-height:46px}
 .sbd.fx span{grid-area:1/1;opacity:0}
 
@@ -1299,6 +1300,7 @@ function vTeam(i){
       nxt=last?(U.length?U[0]:null):(U.length>1?U[1]:null),
       bdg=teamBadges(i,P,T,x,pos);
   var h="<div class='tph' style='--tc:"+tcol(i)+"'><div><h1>"+esc(nm(i))+"</h1><div class='tps2'>"+ord(pos)+" in DLS Champions League</div></div><button data-back='1'>"+BACK+"Back</button></div>"+
+    (bdg.length?"<div class='sbw'>"+sbdHTML(bdg)+"</div>":"")+
     "<nav class='tpt' aria-label='Team sections'>"+TTABS.map(function(t){return "<button data-tt='"+t[0]+"'"+(tt===t[0]?" aria-current='true'":"")+">"+t[1]+"</button>"}).join("")+"</nav>";
   if(tt==="mt"){
     h+="<h2 class='tps'>Results</h2>"+(P.length?pairBlock(P.slice().reverse(),i):"<p class='empty'>No results yet.</p>")+
@@ -1312,12 +1314,11 @@ function vTeam(i){
     var tiles=[["Position",ord(pos)],["Points",x.pts],["Played",x.p],["Upcoming",U.length],["Won",x.w],["Drawn",x.d],["Lost",x.l],["Goals for",x.gf],["Goals against",x.ga],["Goal diff",(x.gd>0?"+":"")+x.gd],["Clean sheets",cs],["Win rate",x.p?Math.round(x.w*100/x.p)+"%":"0%"]];
     var ts=[];
     h+="<h2 class='tps'>Form</h2><div class='form'>"+ph+fa.map(function(f){return "<div class='fc'><b class='"+f.c+"'>"+f.c+"</b><span>"+f.s+"</span><small>"+esc(abbr(nm(f.o)))+"</small></div>"}).join("")+"</div><div class='fnote'>Last 5 matches, latest on the right. Score shows this team first.</div>"+
-       "<h2 class='tps'>Streak badges</h2>"+(bdg.length?sbdHTML(bdg):"<p class='empty'>No streaks yet. Keep playing!</p>")+
        "<h2 class='tps'>Points race</h2>"+raceSVG(i)+"<h2 class='tps'>Season</h2><div class='stg'>"+tiles.map(function(t){return "<div><b>"+t[1]+"</b><span>"+t[0]+"</span></div>"}).join("")+"</div>"+
        (ts.length?"<h2 class='tps'>Top scorers</h2><div class='box'>"+ts.map(function(o,k){o.rk=k+1;return scRow(o)}).join("")+"</div>":"")+
        h2hHTML(i);
   }else{
-    h+=sbdHTML(bdg)+"<h2 class='tps'>Matches</h2>"+(big?resCard(big,i):"<p class='empty'>No matches yet.</p>")+(nxt?card(nxt,i)+"<button class='h2l' data-h2go='"+(nxt.h===i?nxt.a:nxt.h)+"'>Head to head vs "+esc(nm(nxt.h===i?nxt.a:nxt.h))+" "+CHEV+"</button>":"")+
+    h+="<h2 class='tps'>Matches</h2>"+(big?resCard(big,i):"<p class='empty'>No matches yet.</p>")+(nxt?card(nxt,i)+"<button class='h2l' data-h2go='"+(nxt.h===i?nxt.a:nxt.h)+"'>Head to head vs "+esc(nm(nxt.h===i?nxt.a:nxt.h))+" "+CHEV+"</button>":"")+
        (L.length>1||(L.length&&!big)?"<button class='more' data-tt='mt'>More matches "+CHEV+"</button>":"")+
        "<hr class='tpr'><div class='tpg'>";
     var s0=Math.max(0,Math.min(pos-2,n-4)),rows=T.slice(s0,s0+4);
