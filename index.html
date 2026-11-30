@@ -673,8 +673,8 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 
 /* one badge on stage at a time */
 .sbw{display:flex;justify-content:center;margin:14px 0 0}.sbw .sbd{margin:0;justify-content:center;width:100%}
-.sbd.fx{display:grid;justify-items:center;align-items:center;min-height:46px}
-.sbd.fx span{grid-area:1/1;opacity:0}
+.sbd.sbfx{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;min-height:46px}
+.sbd.sbfx span{grid-area:1/1;opacity:0;white-space:nowrap;max-width:100%}
 
 /* ===== match news ===== */
 .nws{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
@@ -1259,7 +1259,7 @@ function sbdHTML(b){return b.length?"<div class='sbd'>"+b.map(function(t){return
 function badgeFx(){
   var box=document.querySelector("#view .sbd"),bs=box?box.querySelectorAll("span"):[],n=bs.length,slot=2600,cyc=n*slot,GL="0 0 0 1px rgba(245,184,0,.75),0 1px 0 #fff inset,0 -1px 0 rgba(26,86,200,.15) inset,";
   if(RM||!n||!document.body.animate)return;
-  box.classList.add("fx");
+  box.classList.add("sbfx");
   function f(t){return Math.min(1,t/cyc)}
   Array.prototype.forEach.call(bs,function(el,i){var sh=el.querySelector(".sh"),o=i*slot,rest=GL+"0 4px 12px rgba(16,24,40,.14)",glow=GL+"0 0 22px rgba(245,184,0,.75)";if(!el.animate)return;
     el.animate([
