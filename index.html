@@ -676,6 +676,22 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 /* one badge on stage at a time */
 .sbd.fx{display:grid;justify-items:center;align-items:center;min-height:46px}
 .sbd.fx span{grid-area:1/1;opacity:0}
+
+/* ===== match news ===== */
+.nws{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.nws::-webkit-scrollbar{display:none}
+.nwk{flex:0 0 84%;max-width:420px;scroll-snap-align:start;background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
+.nws .nwk:only-child{flex-basis:100%;max-width:none}
+.nwk img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e9edf6}
+.nwb{padding:14px 16px;display:grid;gap:8px}
+.nwb h3{margin:0;font-size:17px;line-height:1.3;font-weight:700;color:var(--blue);overflow-wrap:anywhere}
+.nwb p{margin:0;font-size:14px;line-height:1.5;color:var(--tx);overflow-wrap:anywhere}
+.nwm{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.nwd{border:1px solid #f0c4c0;background:#fff;color:var(--L);border-radius:999px;padding:5px 12px;font-size:12px}
+.nwd.arm{background:var(--L);color:#fff;border-color:var(--L)}
+.nwc textarea{width:100%;font:inherit;color:var(--tx);background:#f7f8fc;border:1px solid var(--bd);border-radius:12px;padding:10px;resize:vertical}
+.nwup{display:grid;place-items:center;min-height:120px;margin-bottom:8px;border:2px dashed #c6d3ee;border-radius:16px;background:#f7f9ff;color:var(--mut);font-size:13px;overflow:hidden;cursor:pointer}
+.nwup img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 </style>
 </head>
 <body>
@@ -731,7 +747,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, collection, onSnapshot, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, collection, onSnapshot, setDoc, runTransaction, serverTimestamp, query, where, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* ====== 1. PASTE YOUR FIREBASE WEB CONFIG HERE ====== */
@@ -1302,12 +1318,73 @@ function vTeam(i){
   return h;
 }
 
+/* ---------- match news: the admin posts a headline, text and a photo for any match ---------- */
+var NEWS=[],NEWSK=null,NEWSUN=null,NEWSERR=false,NEWSREADY=false,nw={t:"",b:"",s:"",img:"",msg:"",busy:false,del:null},nwTm=null;
+function newsSub(k){
+  if(NEWSK===k)return;
+  if(NEWSUN){try{NEWSUN()}catch(e){}NEWSUN=null}
+  NEWSK=k;NEWS=[];NEWSERR=false;NEWSREADY=false;
+  if(!k)return;
+  try{NEWSUN=onSnapshot(query(collection(db,"news"),where("k","==",k)),function(sn){
+    var a=[];sn.forEach(function(d){var x=d.data()||{};a.push({id:d.id,t:+x.t||0,title:String(x.title||""),body:String(x.body||""),src:String(x.src||""),img:(typeof x.img==="string"&&x.img.indexOf("data:image/")===0)?x.img:""})});
+    a.sort(function(p,q){return q.t-p.t});NEWS=a;NEWSERR=false;NEWSREADY=true;newsRender()},
+    function(){NEWSERR=true;NEWSREADY=true;newsRender()})}catch(e){NEWSERR=true;NEWSREADY=true}}
+function newsRender(){var ae=document.activeElement;if(cur.v!=="match")return;if(ae&&ae.closest&&ae.closest(".nwc"))return;renderView()}
+function ago(t){var s=Math.max(0,(Date.now()-t)/1000),m,h,d;if(s<60)return "Just now";m=Math.floor(s/60);if(m<60)return m+" min ago";h=Math.floor(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");d=Math.floor(h/24);if(d<7)return d+(d===1?" day ago":" days ago");try{return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
+function newsCard(n){
+  return "<article class='nwk'>"+(n.img?"<img src='"+n.img+"' alt='' loading='lazy'>":"")+"<div class='nwb'><h3>"+esc(n.title||"Match update")+"</h3>"+(n.body?"<p>"+esc(n.body).replace(/\n/g,"<br>")+"</p>":"")+
+  "<div class='nwm'><span>"+ago(n.t)+(n.src?" \u00b7 "+esc(n.src):"")+"</span>"+(admin?"<button class='nwd"+(nw.del===n.id?" arm":"")+"' data-nwdel='"+esc(n.id)+"'>"+(nw.del===n.id?"Tap to confirm":"Delete")+"</button>":"")+"</div></div></article>"}
+function newsComposer(){
+  return "<div class='card nwc'><h2>Post news for this match</h2>"+
+  "<label class='nwup'>"+(nw.img?"<img src='"+nw.img+"' alt=''>":"<span>Tap to add a photo or screenshot</span>")+"<input type='file' accept='image/*' data-nwf='file' hidden></label>"+
+  (nw.img?"<button class='del' data-nwclr='1' style='margin-bottom:8px'>Remove photo</button>":"")+
+  "<input data-nwf='t' maxlength='120' placeholder='Headline' value=\""+esc(nw.t)+"\" style='width:100%;margin-bottom:8px'>"+
+  "<textarea data-nwf='b' maxlength='800' rows='3' placeholder='Details (optional)'>"+esc(nw.b)+"</textarea>"+
+  "<input data-nwf='s' maxlength='30' placeholder='Source, e.g. DLS Updates' value=\""+esc(nw.s)+"\" style='width:100%;margin:8px 0'>"+
+  "<div class='row'><button class='go' data-nwpost='1'"+(nw.busy?" disabled":"")+">"+(nw.busy?"Posting...":"Post news")+"</button></div><div class='note'>"+esc(nw.msg)+"</div></div>"}
+function newsHTML(){
+  var h="<h2 class='tps'>News</h2>"+(admin?newsComposer():"");
+  if(!NEWSREADY)return h+"<p class='empty'>Loading news...</p>";
+  if(NEWSERR)return h+"<p class='empty'>News is unavailable right now.</p>";
+  return h+(NEWS.length?"<div class='nws'>"+NEWS.map(newsCard).join("")+"</div>":"<p class='empty'>No news for this match yet.</p>")}
+function newsCompress(file,cb){
+  var fr=new FileReader();fr.onerror=function(){cb(null)};
+  fr.onload=function(){var im=new Image();im.onerror=function(){cb(null)};
+    im.onload=function(){try{var sc=Math.min(1,960/Math.max(im.width,im.height)),c=document.createElement("canvas"),q=.78,d;
+      c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      d=c.toDataURL("image/jpeg",q);while(d.length>600000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}
+      cb(d.length>900000?null:d)}catch(e){cb(null)}};
+    im.src=fr.result};
+  fr.readAsDataURL(file)}
+async function newsPost(){
+  if(!admin||nw.busy||cur.v!=="match")return;
+  var t=nw.t.trim();
+  if(!t&&!nw.img){nw.msg="Add a headline or a photo first.";renderView();return}
+  nw.busy=true;nw.msg="";renderView();
+  try{await addDoc(collection(db,"news"),{k:cur.k,title:t,body:nw.b.trim(),src:nw.s.trim()||"DLS Champions League",img:nw.img||"",t:Date.now()});
+    nw.t="";nw.b="";nw.img="";nw.msg="Posted."}
+  catch(e){nw.msg=e&&e.code==="permission-denied"?"Not allowed yet. The news rule needs adding in Firestore rules.":"Could not post. Check your connection and try again."}
+  nw.busy=false;renderView()}
+(function(){var vw=document.getElementById("view");
+  vw.addEventListener("input",function(e){var f=e.target.getAttribute&&e.target.getAttribute("data-nwf");if(f==="t"||f==="b"||f==="s")nw[f]=e.target.value});
+  vw.addEventListener("change",function(e){var t=e.target;if(!t.getAttribute||t.getAttribute("data-nwf")!=="file"||!t.files||!t.files[0])return;
+    nw.msg="Preparing photo...";renderView();
+    newsCompress(t.files[0],function(d){nw.img=d||"";nw.msg=d?"":"That photo could not be used. Try a smaller one.";renderView()})});
+  vw.addEventListener("click",function(e){var b;
+    if(!admin)return;
+    if(e.target.closest("[data-nwclr]")){nw.img="";nw.msg="";renderView();return}
+    if(e.target.closest("[data-nwpost]")){newsPost();return}
+    if((b=e.target.closest("[data-nwdel]"))){var id=b.getAttribute("data-nwdel");
+      if(nw.del!==id){nw.del=id;clearTimeout(nwTm);nwTm=setTimeout(function(){nw.del=null;if(cur.v==="match")renderView()},3000);renderView();return}
+      nw.del=null;clearTimeout(nwTm);deleteDoc(doc(db,"news",id)).catch(function(){nw.msg="Could not delete.";renderView()})}})})();
+
 function vMatch(k){
   var m=fxList().filter(function(x){return x.k===k})[0];
   var h="<div class='tph'><div><h1>Match details</h1><div class='tps2'>"+(m?"Matchday "+(m.ri+1):"")+"</div></div><button data-back='1'>"+BACK+"Back</button></div>";
   if(!m)return h+"<p class='empty'>Match not found.</p>";
   h+=resCard(m,null)+
     "<div class='flt' style='margin-top:4px'><button data-go='team-"+m.h+"'>"+esc(nm(m.h))+"</button><button data-go='team-"+m.a+"'>"+esc(nm(m.a))+"</button></div>";
+  newsSub(k);h+=newsHTML();
   if(S.legs===2){
     var o=fxList().filter(function(x){return x.pk===m.pk&&x.k!==m.k})[0];
     if(o)h+="<h2 class='tps'>Other leg</h2>"+card(o)+aggHTML(m.pk);
@@ -1331,6 +1408,7 @@ function renderView(){
   if(cur.v==="predict")pSync();
   drawSlip();postRender(pre);
   document.title=(isT?nm(cur.i)+" | ":"")+"DLS Champions League";
+  if(cur.v!=="match")newsSub(null);
   champCheck();badgeFx();
 }
 
