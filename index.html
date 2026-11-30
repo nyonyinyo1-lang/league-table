@@ -608,23 +608,40 @@ function tblHTML(full,hl){
 
 /* ---------- the four views ---------- */
 /* ---------- top scorers ---------- */
+function plr(id){var n=nm(id),m=/^(.*\S)\s*-\s*(\S[^-]*)$/.exec(n);return m?{p:m[2].trim(),c:m[1].trim()}:{p:n,c:""}}
+/* Each team is one phone player: "ARSENAL FC- ANDREW" -> player ANDREW, club ARSENAL FC. Goals = team goals scored. */
 function scorers(){
   var map={},out=[],F=FX();
-  Object.keys(S.sc||{}).forEach(function(k){var m=F[k];if(!m||!played(k))return;
-    ["h","a"].forEach(function(t){var id=t==="h"?m.h:m.a;(S.sc[k][t]||[]).forEach(function(r){
-      var n=String(r[0]).trim();if(!n)return;var key=id+"|"+n.toLowerCase();
-      if(!map[key]){map[key]={name:n,team:id,g:0,mp:{}};out.push(map[key])}
-      map[key].g+=(+r[1]||0);map[key].mp[k]=1})})});
-  out.sort(function(a,b){return b.g-a.g||a.name.localeCompare(b.name)});
+  Object.keys(F).forEach(function(k){var m=F[k];if(!played(k))return;var r=S.res[k];
+    [["h",0],["a",1]].forEach(function(x){var id=m[x[0]];
+      if(!map[id]){var q=plr(id);map[id]={name:q.p,club:q.c,team:id,g:0,mp:0};out.push(map[id])}
+      map[id].g+=(+r[x[1]]||0);map[id].mp++})});
+  out.sort(function(a,b){return b.g-a.g||a.mp-b.mp||a.name.localeCompare(b.name)});
   var rk=0,pv=-1;out.forEach(function(o,i){if(o.g!==pv){rk=i+1;pv=o.g}o.rk=rk});
   return out}
-function scRow(o){return "<div class='srw'><span class='rk'>"+o.rk+"</span>"+badge(o.team)+"<div class='pn'><b>"+esc(o.name)+"</b><span>"+esc(nm(o.team))+"</span></div><span class='gl'>"+o.g+"</span></div>"}
+function scSub(o){return esc((o.club||nm(o.team))+" \u00b7 "+o.mp+" played \u00b7 "+(o.mp?(o.g/o.mp).toFixed(1):"0.0")+" per game")}
+function scRow(o){return "<div class='srw'><span class='rk'>"+o.rk+"</span>"+badge(o.team)+"<div class='pn'><b>"+esc(o.name)+"</b><span>"+scSub(o)+"</span></div><span class='gl'>"+o.g+"</span></div>"}
+function defenders(){
+  var map={},out=[],F=FX();
+  Object.keys(F).forEach(function(k){var m=F[k];if(!played(k))return;var r=S.res[k];
+    [["h",1],["a",0]].forEach(function(x){var id=m[x[0]];
+      if(!map[id]){var q=plr(id);map[id]={name:q.p,club:q.c,team:id,g:0,mp:0,cs:0};out.push(map[id])}
+      var c=+r[x[1]]||0;map[id].g+=c;map[id].mp++;if(!c)map[id].cs++})});
+  out.forEach(function(o){o.pg=o.mp?o.g/o.mp:0});
+  out.sort(function(a,b){return a.pg-b.pg||b.cs-a.cs||b.mp-a.mp||a.name.localeCompare(b.name)});
+  var rk=0,pv=-1;out.forEach(function(o,i){var v=o.pg.toFixed(3);if(v!==pv){rk=i+1;pv=v}o.rk=rk});
+  return out}
+function dSub(o){return esc((o.club||nm(o.team))+" \u00b7 "+o.mp+" played \u00b7 "+o.cs+" clean sheet"+(o.cs===1?"":"s")+" \u00b7 "+o.pg.toFixed(1)+" per game")}
+function dRow(o){return "<div class='srw'><span class='rk'>"+o.rk+"</span>"+badge(o.team)+"<div class='pn'><b>"+esc(o.name)+"</b><span>"+dSub(o)+"</span></div><span class='gl'>"+o.g+"</span></div>"}
 function vScorers(){
   var L=scorers(),h="<h2 class='tps' style='margin-top:4px'>Top scorers</h2>";
-  if(!L.length)return h+"<p class='empty'>No scorers recorded yet. They appear here once the admin adds scorers to results.</p>";
-  var t=L[0];
-  h+="<div class='gb'>"+badge(t.team)+"<div><small>Golden Boot</small><b>"+esc(t.name)+"</b><span>"+esc(nm(t.team))+"</span></div><div class='gn'>"+t.g+"<small>goals</small></div></div>";
-  return h+"<div class='box'>"+L.map(scRow).join("")+"</div>"}
+  if(!L.length)return h+"<p class='empty'>No goals yet. Players appear here as soon as results are published.</p>";
+  var t=L[0],D=defenders(),d=D[0];
+  h+="<div class='gb'>"+badge(t.team)+"<div><small>Golden Boot</small><b>"+esc(t.name)+"</b><span>"+scSub(t)+"</span></div><div class='gn'>"+t.g+"<small>goals</small></div></div>";
+  h+="<div class='box'>"+L.map(scRow).join("")+"</div>";
+  h+="<h2 class='tps'>Best defence</h2><div class='gb'>"+badge(d.team)+"<div><small>Golden Glove</small><b>"+esc(d.name)+"</b><span>"+dSub(d)+"</span></div><div class='gn'>"+d.g+"<small>conceded</small></div></div>";
+  h+="<div class='box'>"+D.map(dRow).join("")+"</div>";
+  return h+"<p class='fnote'>Best defence is ranked by goals conceded per game, so teams with fewer games are not unfairly ahead or behind.</p>"}
 function vOverview(){
   var L=fxList(),P=L.filter(isPl).reverse(),U=L.filter(isUp);
   var nr=Math.min(P.length,U.length?2:3),nn=Math.min(U.length,3-nr);
@@ -783,7 +800,7 @@ function vTeam(i){
     for(q=0;q<pad;q++)ph+="<div class='fc'><b class='E'></b><span>&nbsp;</span><small>&nbsp;</small></div>";
     var cs=0;P.forEach(function(m){var r=S.res[m.k];if((m.h===i?+r[1]:+r[0])===0)cs++});
     var tiles=[["Position",ord(pos)],["Points",x.pts],["Played",x.p],["Upcoming",U.length],["Won",x.w],["Drawn",x.d],["Lost",x.l],["Goals for",x.gf],["Goals against",x.ga],["Goal diff",(x.gd>0?"+":"")+x.gd],["Clean sheets",cs],["Win rate",x.p?Math.round(x.w*100/x.p)+"%":"0%"]];
-    var ts=scorers().filter(function(o){return o.team===i}).slice(0,5);
+    var ts=[];
     h+="<h2 class='tps'>Form</h2><div class='form'>"+ph+fa.map(function(f){return "<div class='fc'><b class='"+f.c+"'>"+f.c+"</b><span>"+f.s+"</span><small>"+esc(abbr(nm(f.o)))+"</small></div>"}).join("")+"</div><div class='fnote'>Last 5 matches, latest on the right. Score shows this team first.</div>"+
        "<h2 class='tps'>Streak badges</h2>"+(bdg.length?sbdHTML(bdg):"<p class='empty'>No streaks yet. Keep playing!</p>")+
        "<h2 class='tps'>Season</h2><div class='stg'>"+tiles.map(function(t){return "<div><b>"+t[1]+"</b><span>"+t[0]+"</span></div>"}).join("")+"</div>"+
@@ -1155,6 +1172,7 @@ function adShort(v){if(!v)return "No date";try{return new Date(v+"T00:00:00").to
 function adDraft(m){if(ad.dr[m.k])return ad.dr[m.k];var r=S.res[m.k];return played(m.k)?[String(+r[0]),String(+r[1])]:["",""]}
 function adSd(m){if(ad.sd[m.k])return ad.sd[m.k];var o=S.sc[m.k];return {h:JSON.parse(JSON.stringify(o&&o.h||[])),a:JSON.parse(JSON.stringify(o&&o.a||[]))}}
 function scEd(m){
+  return "";
   var sd=adSd(m);
   return "<details class='ascr' data-sk='"+m.k+"'"+(ad.so[m.k]?" open":"")+"><summary>Scorers</summary>"+["h","a"].map(function(t){var id=t==="h"?m.h:m.a;
     return "<div class='sct'>"+esc(nm(id))+"</div>"+sd[t].map(function(r,j){
