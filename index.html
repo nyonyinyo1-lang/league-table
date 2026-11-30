@@ -672,6 +672,10 @@ body:not(.admin) .chips a.adminonly{display:none!important}
   box-shadow:0 0 0 1px rgba(245,184,0,.75),0 1px 0 #fff inset,0 -1px 0 rgba(26,86,200,.15) inset,0 4px 12px rgba(16,24,40,.14)}
 .sbd span::before{content:"";position:absolute;left:8px;right:8px;top:1px;height:46%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.1));z-index:-1}
 .sbd .sh{position:absolute;top:-30%;left:0;width:34%;height:160%;z-index:1;pointer-events:none;transform:translateX(-130%) skewX(-20deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent)}
+
+/* one badge on stage at a time */
+.sbd.fx{display:grid;justify-items:center;align-items:center;min-height:46px}
+.sbd.fx span{grid-area:1/1;opacity:0}
 </style>
 </head>
 <body>
@@ -1223,14 +1227,27 @@ function teamBadges(i,P,T,x,pos){
   if(big)out.push("\ud83d\udca5 Won by 3+ goals");
   return out}
 function sbdHTML(b){return b.length?"<div class='sbd'>"+b.map(function(t){return "<span>"+esc(t)+"<u class='sh'></u></span>"}).join("")+"</div>":""}
-/* achievement badges take turns: one shine + glow at a time, then a pause, then round again */
+/* achievement badges: one at a time. It appears, holds, disappears, then the next one appears. */
 function badgeFx(){
-  var bs=document.querySelectorAll("#view .sbd span"),n=bs.length,step=1100,cyc=n*step+2200,GL="0 0 0 1px rgba(245,184,0,.75),0 1px 0 #fff inset,0 -1px 0 rgba(26,86,200,.15) inset,";
+  var box=document.querySelector("#view .sbd"),bs=box?box.querySelectorAll("span"):[],n=bs.length,slot=2600,cyc=n*slot,GL="0 0 0 1px rgba(245,184,0,.75),0 1px 0 #fff inset,0 -1px 0 rgba(26,86,200,.15) inset,";
   if(RM||!n||!document.body.animate)return;
-  function f(t){return Math.min(.999,t/cyc)}
-  Array.prototype.forEach.call(bs,function(el,i){var sh=el.querySelector(".sh"),o=i*step;if(!sh||!el.animate)return;
-    sh.animate([{transform:"translateX(-130%) skewX(-20deg)",offset:0},{transform:"translateX(-130%) skewX(-20deg)",offset:f(o)},{transform:"translateX(420%) skewX(-20deg)",offset:f(o+900)},{transform:"translateX(420%) skewX(-20deg)",offset:1}],{duration:cyc,iterations:Infinity});
-    el.animate([{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:0},{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:f(o)},{transform:"scale(1.06)",boxShadow:GL+"0 0 22px rgba(245,184,0,.75)",offset:f(o+350)},{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:f(o+1000)},{transform:"scale(1)",boxShadow:GL+"0 4px 12px rgba(16,24,40,.14)",offset:1}],{duration:cyc,iterations:Infinity})})}
+  box.classList.add("fx");
+  function f(t){return Math.min(1,t/cyc)}
+  Array.prototype.forEach.call(bs,function(el,i){var sh=el.querySelector(".sh"),o=i*slot,rest=GL+"0 4px 12px rgba(16,24,40,.14)",glow=GL+"0 0 22px rgba(245,184,0,.75)";if(!el.animate)return;
+    el.animate([
+      {opacity:0,transform:"translateY(14px) scale(.85)",boxShadow:rest,offset:0},
+      {opacity:0,transform:"translateY(14px) scale(.85)",boxShadow:rest,offset:f(o)},
+      {opacity:1,transform:"translateY(0) scale(1.06)",boxShadow:glow,offset:f(o+550)},
+      {opacity:1,transform:"translateY(0) scale(1)",boxShadow:glow,offset:f(o+2000)},
+      {opacity:0,transform:"translateY(-14px) scale(.9)",boxShadow:rest,offset:f(o+2600)},
+      {opacity:0,transform:"translateY(-14px) scale(.9)",boxShadow:rest,offset:1}
+    ],{duration:cyc,iterations:Infinity});
+    if(sh)sh.animate([
+      {transform:"translateX(-130%) skewX(-20deg)",offset:0},
+      {transform:"translateX(-130%) skewX(-20deg)",offset:f(o+500)},
+      {transform:"translateX(420%) skewX(-20deg)",offset:f(o+1500)},
+      {transform:"translateX(420%) skewX(-20deg)",offset:1}
+    ],{duration:cyc,iterations:Infinity})})}
 function h2hHTML(i){
   var opps=S.ids.filter(function(id){return id!==i});if(!opps.length)return "";
   var L=fxList().filter(function(m){return m.h===i||m.a===i});
