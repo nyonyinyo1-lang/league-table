@@ -683,6 +683,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .nwk{flex:0 0 84%;max-width:420px;scroll-snap-align:start;background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
 .nws .nwk:only-child{flex-basis:100%;max-width:none}
 .nwk img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e9edf6}
+.rdb{justify-self:start;margin-top:6px;padding:6px 14px;border-radius:999px;border:1px solid var(--bd);background:#fff;font:inherit;font-size:13px;color:var(--blue);cursor:pointer}
 .nwb{padding:14px 16px;display:grid;gap:8px}
 .nwb h3{margin:0;font-size:17px;line-height:1.3;font-weight:700;color:var(--blue);overflow-wrap:anywhere}
 .nwb p{margin:0;font-size:14px;line-height:1.5;color:var(--tx);overflow-wrap:anywhere}
@@ -707,6 +708,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .nwx::-webkit-scrollbar{display:none}
 .nwx .nwa{flex:0 0 88%;max-width:440px;scroll-snap-align:start;align-content:start}
 .nwx .nwa:only-child{flex-basis:100%;max-width:none}
+.shn{flex:1;min-width:0;align-self:center;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shb{display:grid;gap:8px;margin-top:8px}.shp img{display:block;width:100%;border-radius:14px;cursor:zoom-in;background:#e9edf6}.shz{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:10px;cursor:zoom-out}.shz img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
 .shc{display:grid;gap:8px}.shr{display:flex;gap:8px}.shr select{flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--bd);font:inherit;background:#fff}.shr input{width:64px;padding:10px;text-align:center;border-radius:12px;border:1px solid var(--bd);font:inherit}.shc img{width:100%;max-height:130px;object-fit:cover;border-radius:12px}.shu{display:block;text-align:center;padding:12px;border-radius:14px;cursor:pointer;font-weight:700}
 </style>
 </head>
@@ -1336,20 +1338,29 @@ function vTeam(i){
 }
 
 /* ---------- match news: the admin posts a headline, text and a photo for any match ---------- */
-var NEWS=[],NEWSK=null,NEWSUN=null,NEWSERR=false,NEWSREADY=false,nw={t:"",b:"",s:"",img:"",msg:"",busy:false,del:null},nwTm=null;
+var NEWS=[],SHOT="",NEWSK=null,NEWSUN=null,NEWSERR=false,NEWSREADY=false,nw={t:"",b:"",s:"",img:"",msg:"",busy:false,del:null},nwTm=null;
 function newsSub(k){
   if(NEWSK===k)return;
   if(NEWSUN){try{NEWSUN()}catch(e){}NEWSUN=null}
-  NEWSK=k;NEWS=[];NEWSERR=false;NEWSREADY=false;
+  NEWSK=k;NEWS=[];SHOT="";NEWSERR=false;NEWSREADY=false;
   if(!k)return;
   try{NEWSUN=onSnapshot(query(collection(db,"news"),where("k","==",k)),function(sn){
-    var a=[];sn.forEach(function(d){var x=d.data()||{};a.push({id:d.id,t:+x.t||0,title:String(x.title||""),body:String(x.body||""),src:String(x.src||""),img:(typeof x.img==="string"&&x.img.indexOf("data:image/")===0)?x.img:""})});
+    var a=[];sn.forEach(function(d){var x=d.data()||{};if(d.id==="shot_"+k){SHOT=(typeof x.img==="string"&&x.img.indexOf("data:image/")===0)?x.img:"";return}a.push({id:d.id,t:+x.t||0,title:String(x.title||""),body:String(x.body||""),src:String(x.src||""),img:(typeof x.img==="string"&&x.img.indexOf("data:image/")===0)?x.img:""})});
     a.sort(function(p,q){return q.t-p.t});NEWS=a;NEWSERR=false;NEWSREADY=true;newsRender()},
     function(){NEWSERR=true;NEWSREADY=true;newsRender()})}catch(e){NEWSERR=true;NEWSREADY=true}}
 function newsRender(){var ae=document.activeElement;if(cur.v!=="match")return;if(ae&&ae.closest&&ae.closest(".nwc"))return;renderView()}
 function ago(t){var s=Math.max(0,(Date.now()-t)/1000),m,h,d;if(s<60)return "Just now";m=Math.floor(s/60);if(m<60)return m+" min ago";h=Math.floor(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");d=Math.floor(h/24);if(d<7)return d+(d===1?" day ago":" days ago");try{return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
+/* news preview with Read all / Show less */
+function rdBody(paras){
+  var full=paras.join("\n\n"),pr=function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>"},cut;
+  if(full.length<=170)return paras.map(pr).join("");
+  cut=full.replace(/\s+/g," ").slice(0,160).replace(/\s+\S*$/,"")+"\u2026";
+  return "<div class='rdp'><p>"+esc(cut)+"</p></div><div class='rdf' hidden>"+paras.map(pr).join("")+"</div><button class='rdb' data-rd='1'>Read all</button>"}
+document.getElementById("view").addEventListener("click",function(e){var b=e.target.closest("[data-rd]"),w,p,f,open;if(!b)return;
+  w=b.parentNode;p=w.querySelector(".rdp");f=w.querySelector(".rdf");if(!p||!f)return;
+  open=f.hidden;f.hidden=!open;p.hidden=open;b.textContent=open?"Show less":"Read all"});
 function newsCard(n){
-  return "<article class='nwk'>"+(n.img?"<img src='"+n.img+"' alt='' loading='lazy'>":"")+"<div class='nwb'><h3>"+esc(n.title||"Match update")+"</h3>"+(n.body?"<p>"+esc(n.body).replace(/\n/g,"<br>")+"</p>":"")+
+  return "<article class='nwk'>"+(n.img?"<img src='"+n.img+"' alt='' loading='lazy'>":"")+"<div class='nwb'><h3>"+esc(n.title||"Match update")+"</h3>"+(n.body?rdBody([n.body]):"")+
   "<div class='nwm'><span>"+(function(){var mm=NEWSK&&FX()[NEWSK];return mm&&isPl(mm)&&S.rt[mm.k]?whenStr(mTime(mm)):whenStr(n.t)})()+(n.src?" \u00b7 "+esc(n.src):"")+"</span>"+(admin?"<button class='nwd"+(nw.del===n.id?" arm":"")+"' data-nwdel='"+esc(n.id)+"'>"+(nw.del===n.id?"Tap to confirm":"Delete")+"</button>":"")+"</div></div></article>"}
 function newsComposer(){
   return "<div class='card nwc'><h2>Post news for this match</h2>"+
@@ -1683,7 +1694,7 @@ function newsroom(){var k=dsig();if(ROOMK===k)return ROOM;GC={};
 function grpOf(it){return it.slides?it:(GC[it.id]||(GC[it.id]=grpFor(it.m)))}
 function grpCard(g){var n=g.slides.length,pr=function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>"};
   return "<section class='nwg'><div class='nwgh'><b>"+esc(g.head)+"</b><span>"+esc(g.sub)+" \u00b7 "+n+(n===1?" story":" stories")+(n>1?" \u00b7 swipe \u2192":"")+"</span></div><div class='nwx'>"+g.slides.map(function(a,i){
-    return "<article class='nwa'><div class='nwt'><span class='bt'>"+esc(a.tag)+"</span><span>"+(i+1)+" / "+n+"</span></div><h3>"+esc(a.t)+"</h3>"+a.b.split("\n\n").map(pr).join("")+
+    return "<article class='nwa'><div class='nwt'><span class='bt'>"+esc(a.tag)+"</span><span>"+(i+1)+" / "+n+"</span></div><h3>"+esc(a.t)+"</h3>"+rdBody(a.b.split("\n\n"))+
     "<div class='nwf'>"+(g.k&&cur.v!=="match"&&i===0?"<button data-gom='"+g.k+"'>Match page</button>":"")+(admin&&g.k?"<button class='go' data-nwpub='"+g.k+"|"+i+"'>Post to match page</button>":"")+"</div></article>"}).join("")+"</div></section>"}
 var NFS=[["all","All"],["m","Results"],["p","Upcoming"],["l","League"]];
 function vNews(){
@@ -1709,7 +1720,7 @@ function vMatch(k){
   if(!m)return h+"<p class='empty'>Match not found.</p>";
   h+=resCard(m,null)+
     "<div class='flt' style='margin-top:4px'><button data-go='team-"+m.h+"'>"+esc(nm(m.h))+"</button><button data-go='team-"+m.a+"'>"+esc(nm(m.a))+"</button></div>";
-  newsSub(k);h+="<h2 class='tps'>Newsroom</h2>"+grpCard(grpFor(m))+newsHTML();
+  newsSub(k);h+=shPrev(m)+(admin?"<div class='card'><h2>Screenshot for this game</h2><div class='note'>Add the full-time screen for this game only. The app reads the score, you confirm, and the picture stays on this page.</div>"+shBox(m)+"</div>":"");h+="<h2 class='tps'>Newsroom</h2>"+grpCard(grpFor(m))+newsHTML();
   if(S.legs===2){
     var o=fxList().filter(function(x){return x.pk===m.pk&&x.k!==m.k})[0];
     if(o)h+="<h2 class='tps'>Other leg</h2>"+card(o)+aggHTML(m.pk);
@@ -2077,6 +2088,7 @@ function adCard(m,ri){
   "<div class='amh'><span>"+(S.legs===2?"Leg "+m.lg+" &middot; ":"")+esc(adShort(dt))+(t?" &middot; "+esc(t):"")+"</span><span class='amp'>"+(pl?"Played":"Not played")+"</span></div>"+
   row(0,m.h)+row(1,m.a)+scEd(m)+
   "<div class='sv'><button class='go' data-ad='save'>"+(pl?"Update result":"Save result")+"</button>"+(pl?"<button data-ad='clr'>Clear</button>":"")+"</div>"+
+  shBox(m)+
   "<details><summary>Date &amp; time</summary><div class='sch'><label>Date (matchday "+(ri+1)+")<input type='date' data-ad='date' data-ri='"+ri+"' value='"+esc(dt)+"'></label><label>Kick-off<input type='time' data-ad='time' data-k='"+m.k+"' value='"+esc(t)+"'></label></div></details></div>";
 }
 function adDL(){var by={};scorers().forEach(function(o){(by[o.team]=by[o.team]||[]).push(o.name)});
@@ -2120,9 +2132,6 @@ function guessTeam(txt){var n=nrm(txt),best=-1,bs=0,tk;if(!n)return -1;
     tk.forEach(function(w){var b=0;nt.forEach(function(v){var q=v===w?2:(w.length>3&&v.length>3&&lev(w,v)<=1)?1.5:(w.length>3&&v.length>3&&(v.indexOf(w)>=0||w.indexOf(v)>=0))?1:0;if(q>b)b=q});sc+=b});
     sc/=tk.length;if(sc>bs){bs=sc;best=id}});
   return bs>=.8?best:-1}
-function shFx(it){if(it.l<0||it.r<0||it.l===it.r)return null;
-  var L=fxList().filter(function(x){return (x.h===it.l&&x.a===it.r)||(x.h===it.r&&x.a===it.l)}),u=L.filter(isUp)[0];
-  return u||L.filter(function(x){return x.h===it.l})[0]||L[0]||null}
 function shLoad(){return new Promise(function(res,rej){if(window.Tesseract)return res();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=function(){res()};s.onerror=function(){rej(new Error("load"))};document.head.appendChild(s)})}
 function shPrep(file){return new Promise(function(res,rej){var im=new Image(),u=URL.createObjectURL(file);im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("img"))};
   im.onload=function(){var W=im.naturalWidth,H=im.naturalHeight,sc=Math.min(1,1800/W),cw=Math.round(W*sc),ch=Math.round(H*sc*.28),c=document.createElement("canvas"),g,d,i,y,v,t,th;
@@ -2138,53 +2147,100 @@ function shParse(data){var W=(data.words||[]).map(function(w){var t=String(w.tex
     if(w.x1<=dg[0].x0+5)lf.push(w);else if(w.x0>=dg[1].x1-5)rt.push(w)});
   var j=function(a){return a.sort(function(p,q){return p.x0-q.x0}).map(function(w){return w.t}).join(" ")};
   return {l:j(lf),r:j(rt),ls:dg[0].t,rs:dg[1].t}}
-async function shScan(files){
-  var list=Array.prototype.slice.call(files),its,wk=null,i,it,p,r,o;if(!list.length)return;
-  its=list.map(function(){var e=eatNow();return {dt:e.d,tm:e.t,edt:false,id:++SH.n,st:"wait",l:-1,r:-1,ls:"",rs:"",lt:"",rt:"",th:"",msg:"Waiting..."}});
-  SH.items=its.concat(SH.items);renderView();
-  try{await shLoad();wk=await Tesseract.createWorker("eng");try{await wk.setParameters({tessedit_pageseg_mode:"11"})}catch(e){}}
-  catch(e){its.forEach(function(x){x.st="ok";x.msg="Could not start the reader. It needs an internet connection the first time. Fill in the result by hand."});renderView();return}
-  for(i=0;i<its.length;i++){it=its[i];it.msg="Reading...";renderView();
-    try{p=await shPrep(list[i]);it.th=p.th;r=await wk.recognize(p.c);o=shParse(r.data);it.lt=o.l;it.rt=o.r;it.ls=o.ls;it.rs=o.rs;it.l=guessTeam(o.l);it.r=guessTeam(o.r);
-      it.msg=o.ls===""?"Could not read the score. Type it in.":(it.l<0||it.r<0?"Pick the team"+(it.l<0&&it.r<0?"s":"")+" below.":"")}
-    catch(e){it.msg="Could not read this image. Fill in the details."}
-    it.st="ok";renderView()}
-  try{await wk.terminate()}catch(e){}}
+/* per-game screenshot: compressed copy that is stored with the match and shown on its details page */
+function shComp(file){return new Promise(function(res){var fr=new FileReader();fr.onerror=function(){res(null)};
+  fr.onload=function(){var im=new Image();im.onerror=function(){res(null)};
+    im.onload=function(){try{var sc=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas"),q=.82,d;
+      c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      d=c.toDataURL("image/jpeg",q);while(d.length>650000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}
+      res(d.length>900000?null:d)}catch(e){res(null)}};
+    im.src=fr.result};
+  fr.readAsDataURL(file)})}
+async function shScan(k,file){
+  var m=FX()[k],it,wk=null,p,r,o,gl,gr,e,inG,a,b;
+  if(!admin||!m||!file)return;
+  e=eatNow();
+  SH.items=SH.items.filter(function(x){return x.k!==k});
+  it={k:k,id:++SH.n,st:"wait",dt:e.d,tm:e.t,edt:false,busy:false,bad:false,force:false,sw:false,hs:"",as:"",lt:"",rt:"",ls:"",rs:"",th:"",img:"",msg:""};
+  SH.items.unshift(it);renderView();
+  it.img=await shComp(file);
+  if(!it.img){it.st="err";it.msg="That picture could not be used. Try a different screenshot.";renderView();return}
+  try{await shLoad();wk=await Tesseract.createWorker("eng");try{await wk.setParameters({tessedit_pageseg_mode:"11"})}catch(x){}}
+  catch(x){it.st="ok";it.msg="Could not start the score reader (it needs internet the first time). Type the score in. The screenshot will still be saved.";renderView();return}
+  try{
+    p=await shPrep(file);it.th=p.th;r=await wk.recognize(p.c);o=shParse(r.data);
+    it.lt=o.l;it.rt=o.r;it.ls=o.ls;it.rs=o.rs;
+    gl=guessTeam(o.l);gr=guessTeam(o.r);
+    inG=function(t){return t===m.h||t===m.a};
+    a=(gl===m.h?1:0)+(gr===m.a?1:0);b=(gl===m.a?1:0)+(gr===m.h?1:0);
+    it.sw=b>a;
+    it.bad=(gl>=0&&!inG(gl))||(gr>=0&&!inG(gr));
+    if(o.ls!==""){it.hs=it.sw?o.rs:o.ls;it.as=it.sw?o.ls:o.rs}
+    if(it.bad)it.msg="This picture looks like "+(gl>=0?tn(gl):"?")+" v "+(gr>=0?tn(gr):"?")+", not this game.";
+    else if(o.ls==="")it.msg="Could not read the score. Type it in.";
+    else if(gl<0&&gr<0)it.msg="Team names were not recognised, so the left score was taken as "+tn(m.h)+". Tap Swap sides if that is wrong.";
+  }catch(x){it.msg="Could not read the score from this picture. Type it in. The screenshot will still be saved."}
+  it.st="ok";renderView();
+  try{await wk.terminate()}catch(x){}}
 function shCard(it){
-  var m=shFx(it),opts=function(sel){return "<option value='-1'>Choose team</option>"+S.ids.map(function(id){return "<option value='"+id+"'"+(id===sel?" selected":"")+">"+esc(nm(id))+"</option>"}).join("")},st="";
-  if(it.st==="done")return "<div class='card shc'><div class='note'>"+esc(it.msg)+"</div><div class='row'><button data-shdel='"+it.id+"'>Dismiss</button></div></div>";
-  if(it.st==="wait")st="Waiting...";
-  else if(it.l<0||it.r<0)st="Pick both teams.";else if(it.l===it.r)st="Pick two different teams.";
-  else if(!m)st="These two teams do not play each other in this league.";
-  else st="Matchday "+(m.ri+1)+(isPl(m)?". This game already has a result ("+S.res[m.k][0]+"\u2013"+S.res[m.k][1]+"). Saving replaces it.":". Ready to save.");
-  return "<div class='card shc'>"+(it.th?"<img src='"+it.th+"' alt=''>":"")+(it.lt||it.rt?"<div class='note'>Read from the picture: "+esc(it.lt||"?")+" "+esc(it.ls)+" \u2013 "+esc(it.rs)+" "+esc(it.rt||"?")+"</div>":"")+
-  "<div class='shr'><select data-shf='l' data-id='"+it.id+"'>"+opts(it.l)+"</select><input data-shf='ls' data-id='"+it.id+"' type='number' inputmode='numeric' min='0' value='"+esc(it.ls)+"'></div>"+
-  "<div class='shr'><select data-shf='r' data-id='"+it.id+"'>"+opts(it.r)+"</select><input data-shf='rs' data-id='"+it.id+"' type='number' inputmode='numeric' min='0' value='"+esc(it.rs)+"'></div>"+
-  "<div class='shr'><input style='flex:1;width:auto' data-shf='dt' data-id='"+it.id+"' type='date' value='"+esc(it.dt)+"' aria-label='Date played'><input style='flex:1;width:auto' data-shf='tm' data-id='"+it.id+"' type='time' value='"+esc(it.tm)+"' aria-label='Time played'></div>"+
-  "<div class='note'>Date and time the game was played (East Africa Time). "+esc(it.msg&&it.st!=="ok"?it.msg:st)+(it.msg&&it.st==="ok"?" "+esc(it.msg):"")+"</div>"+
-  "<div class='row'><button class='go' data-shsave='"+it.id+"'"+(m&&it.st==="ok"?"":" disabled")+">Save result</button><button data-shdel='"+it.id+"'>Remove</button></div></div>"}
-function shotCard(){
-  return "<div class='card shc'><h2>Update from a screenshot</h2><div class='note'>Pick the full-time screen from the game (one or many). The app reads the team names and score, you confirm, and it saves and publishes.</div>"+
-  "<label class='go shu'>Choose screenshot<input type='file' accept='image/*' multiple hidden data-shfile='1'></label></div>"+SH.items.map(shCard).join("")}
+  var m=FX()[it.k],pl,st,ready,okSave,id,h;
+  if(!m)return "";
+  id=it.id;
+  if(it.st==="done"||it.st==="err")return "<div class='card shc'><div class='note'>"+esc(it.msg)+"</div><div class='row'><button data-shdel='"+id+"'>Dismiss</button></div></div>";
+  pl=isPl(m);ready=it.st==="ok"&&!it.busy;okSave=ready&&(!it.bad||it.force);
+  st=it.st==="wait"?"Reading the picture...":(pl?"This game already has a result ("+S.res[m.k][0]+"\u2013"+S.res[m.k][1]+"). Saving the result replaces it.":"Check the score, then save.");
+  h="<div class='card shc'>"+(it.th?"<img src='"+it.th+"' alt=''>":"")+
+  (it.lt||it.rt?"<div class='note'>Read from the picture: "+esc(it.lt||"?")+" "+esc(it.ls)+" \u2013 "+esc(it.rs)+" "+esc(it.rt||"?")+"</div>":"")+
+  "<div class='shr'><span class='shn'>"+esc(nm(m.h))+" (home)</span><input data-shf='hs' data-id='"+id+"' type='number' inputmode='numeric' min='0' value='"+esc(it.hs)+"' aria-label='Home goals'></div>"+
+  "<div class='shr'><span class='shn'>"+esc(nm(m.a))+" (away)</span><input data-shf='as' data-id='"+id+"' type='number' inputmode='numeric' min='0' value='"+esc(it.as)+"' aria-label='Away goals'></div>"+
+  "<div class='shr'><input style='flex:1;width:auto' data-shf='dt' data-id='"+id+"' type='date' value='"+esc(it.dt)+"' aria-label='Date played'><input style='flex:1;width:auto' data-shf='tm' data-id='"+id+"' type='time' value='"+esc(it.tm)+"' aria-label='Time played'></div>"+
+  "<div class='note'>Date and time the game was played (East Africa Time). "+esc(it.msg)+" "+esc(st)+"</div>"+
+  "<div class='row'><button class='go' data-shsave='"+id+"'"+(okSave?"":" disabled")+">"+(it.busy?"Saving...":(pl?"Update result &amp; screenshot":"Save result &amp; screenshot"))+"</button></div>"+
+  "<div class='row'><button data-shonly='"+id+"'"+(okSave&&it.img?"":" disabled")+">Save screenshot only</button><button data-shswap='"+id+"'"+(ready?"":" disabled")+">Swap sides</button>"+(it.bad&&!it.force?"<button data-shforce='"+id+"'>Use anyway</button>":"")+"<button data-shdel='"+id+"'>Remove</button></div></div>";
+  return h}
+function shBox(m){
+  var k=m.k,its=SH.items.filter(function(x){return x.k===k}),has=cur.v==="match"&&NEWSK===k&&SHOT;
+  return "<div class='shb'><label class='go shu'>"+(has?"Replace screenshot":"Update from screenshot")+"<input type='file' accept='image/*' hidden data-shfile='"+k+"'></label>"+its.map(shCard).join("")+"</div>"}
+function shPrev(m){
+  if(!SHOT||NEWSK!==m.k)return "";
+  return "<div class='card shp'><h2>Match screenshot</h2><img src='"+SHOT+"' alt='Full-time screenshot' data-shzoom='1'><div class='note'>Tap the picture to enlarge.</div>"+(admin?"<div class='row'><button data-shrm='"+m.k+"'>Remove screenshot</button></div>":"")+"</div>"}
 function shGet(id){return SH.items.filter(function(x){return x.id===+id})[0]}
-function shSave(id){
-  var it=shGet(id),m=it&&shFx(it),a,b,hs,as,o,sh=0,sa=0,k;if(!admin||!it||!m)return;
-  if(it.ls===""||it.rs===""||isNaN(+it.ls)||isNaN(+it.rs)){alert("Enter both scores first.");return}
-  a=Math.max(0,Math.floor(+it.ls));b=Math.max(0,Math.floor(+it.rs));hs=it.l===m.h?a:b;as=it.l===m.h?b:a;k=m.k;o=S.sc[k];
-  var wasP=isPl(m);S.res[k]=[hs,as];stampPlayed(m,!wasP||it.edt,{d:it.dt||eatNow().d,t:it.tm||eatNow().t});
+function shStore(k,img){return setDoc(doc(db,"news","shot_"+k),{k:k,title:"Match screenshot",body:"",src:"Screenshot",img:img,t:Date.now()})}
+async function shSave(id,only){
+  var it=shGet(id),m=it&&FX()[it.k],hs,as,o,sh=0,sa=0,k,wasP,shotOk=true,lid,rid;
+  if(!admin||!it||!m||it.busy||it.st!=="ok")return;
+  if(only){if(!it.img)return}
+  else if(it.hs===""||it.as===""||isNaN(+it.hs)||isNaN(+it.as)){alert("Enter both scores first.");return}
+  it.busy=true;renderView();k=m.k;
+  if(it.img){try{await shStore(k,it.img)}catch(x){shotOk=false}}
+  if(only){
+    it.busy=false;
+    if(shotOk){it.st="done";it.msg="Screenshot saved to "+tn(m.h)+" v "+tn(m.a)+"."}
+    else it.msg="Could not save the screenshot. Check your connection and the Firestore rule for the news collection.";
+    renderView();return}
+  hs=Math.max(0,Math.floor(+it.hs));as=Math.max(0,Math.floor(+it.as));o=S.sc[k];wasP=isPl(m);
+  S.res[k]=[hs,as];stampPlayed(m,!wasP||it.edt,{d:it.dt||eatNow().d,t:it.tm||eatNow().t});
   if(o){(o.h||[]).forEach(function(r){sh+=+r[1]||0});(o.a||[]).forEach(function(r){sa+=+r[1]||0});if(sh>hs||sa>as)delete S.sc[k]}
-  try{if(nrm(it.lt))SHA[nrm(it.lt)]=it.l;if(nrm(it.rt))SHA[nrm(it.rt)]=it.r;localStorage.setItem(SHK,JSON.stringify(SHA))}catch(e){}
-  it.st="done";it.msg="Saved: "+tn(m.h)+" "+hs+"\u2013"+as+" "+tn(m.a)+" (Matchday "+(m.ri+1)+").";
+  if(!it.bad){try{lid=it.sw?m.a:m.h;rid=it.sw?m.h:m.a;if(nrm(it.lt))SHA[nrm(it.lt)]=lid;if(nrm(it.rt))SHA[nrm(it.rt)]=rid;localStorage.setItem(SHK,JSON.stringify(SHA))}catch(x){}}
+  it.busy=false;it.st="done";
+  it.msg="Saved: "+tn(m.h)+" "+hs+"\u2013"+as+" "+tn(m.a)+" (Matchday "+(m.ri+1)+")."+(it.img?(shotOk?" Screenshot added to the match page.":" The screenshot could not be stored. Check the Firestore rule for the news collection."):"");
   dirty();renderView();doPublish("Result saved from screenshot and published.")}
 (function(){var vw=document.getElementById("view");
-  vw.addEventListener("change",function(e){var t=e.target,it;if(!admin||!t.getAttribute)return;
-    if(t.getAttribute("data-shfile")){var f=t.files;if(f&&f.length)shScan(f);t.value="";return}
-    var q=t.getAttribute("data-shf");if(!q)return;it=shGet(t.getAttribute("data-id"));if(!it)return;
-    if(q==="l"||q==="r"){it[q]=+t.value;renderView()}});
-  vw.addEventListener("input",function(e){var t=e.target,q=t.getAttribute&&t.getAttribute("data-shf"),it;if(!admin||(q!=="ls"&&q!=="rs"&&q!=="dt"&&q!=="tm"))return;it=shGet(t.getAttribute("data-id"));if(it){it[q]=t.value;if(q==="dt"||q==="tm")it.edt=true}});
-  vw.addEventListener("click",function(e){var b;if(!admin)return;
-    if((b=e.target.closest("[data-shsave]"))){shSave(b.getAttribute("data-shsave"));return}
-    if((b=e.target.closest("[data-shdel]"))){SH.items=SH.items.filter(function(x){return x.id!==+b.getAttribute("data-shdel")});renderView()}})})();
+  vw.addEventListener("click",function(e){var z=e.target.closest("[data-shzoom]"),o,im;if(!z)return;
+    o=document.createElement("div");o.className="shz";im=document.createElement("img");im.src=z.getAttribute("src");im.alt="";o.appendChild(im);o.onclick=function(){o.remove()};document.body.appendChild(o)});
+  vw.addEventListener("change",function(e){var t=e.target,f;if(!admin||!t.getAttribute)return;
+    f=t.getAttribute("data-shfile");
+    if(f){if(t.files&&t.files.length)shScan(f,t.files[0]);t.value=""}});
+  vw.addEventListener("input",function(e){var t=e.target,q=t.getAttribute&&t.getAttribute("data-shf"),it;if(!admin||(q!=="hs"&&q!=="as"&&q!=="dt"&&q!=="tm"))return;
+    it=shGet(t.getAttribute("data-id"));if(it){it[q]=t.value;if(q==="dt"||q==="tm")it.edt=true}});
+  vw.addEventListener("click",function(e){var b,it,x;if(!admin)return;
+    if((b=e.target.closest("[data-shsave]"))){shSave(b.getAttribute("data-shsave"),false);return}
+    if((b=e.target.closest("[data-shonly]"))){shSave(b.getAttribute("data-shonly"),true);return}
+    if((b=e.target.closest("[data-shswap]"))){it=shGet(b.getAttribute("data-shswap"));if(it){x=it.hs;it.hs=it.as;it.as=x;it.sw=!it.sw;renderView()}return}
+    if((b=e.target.closest("[data-shforce]"))){it=shGet(b.getAttribute("data-shforce"));if(it){it.force=true;renderView()}return}
+    if((b=e.target.closest("[data-shdel]"))){SH.items=SH.items.filter(function(y){return y.id!==+b.getAttribute("data-shdel")});renderView();return}
+    if((b=e.target.closest("[data-shrm]"))){var rk=b.getAttribute("data-shrm");
+      if(confirm("Remove this screenshot from the match page?"))deleteDoc(doc(db,"news","shot_"+rk)).catch(function(){alert("Could not remove the screenshot.")})}})})();
 
 function vAdmin(){
   var rs=rounds(),L=fxList(),tot=L.length,dn=0,h="",any=false;
@@ -2193,7 +2249,7 @@ function vAdmin(){
   h+="<div class='ads'><div style='display:flex;justify-content:space-between;align-items:baseline'><span><b>"+left+"</b> games left</span><span style='color:var(--mut);font-size:13px'>"+dn+" of "+tot+" played</span></div><div class='adbar'><i style='width:"+(tot?Math.round(dn*100/tot):0)+"%'></i></div></div>";
   h+="<div class='adf'>"+[["todo","To play ("+left+")"],["done","Played ("+dn+")"],["all","All ("+tot+")"]].map(function(f){return "<button data-ad='f' data-v='"+f[0]+"' class='"+(ad.f===f[0]?"on":"")+"'>"+f[1]+"</button>"}).join("")+"</div>";
   h+="<div class='adq'><input id='adq' type='search' enterkeyhint='search' autocomplete='off' autocapitalize='off' spellcheck='false' placeholder='Search teams, e.g. Evance v Blues' value=\""+esc(ad.q)+"\" aria-label='Search matches by team'><button data-ad='qclr' aria-label='Clear search'"+(ad.q?"":" hidden")+">&times;</button></div>";
-  h+=shotCard()+jpAdminCard();
+  h+=jpAdminCard();
   h+="<div id='adlist'>"+adList()+"</div>"+adDL();
   return h;
 }
