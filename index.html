@@ -692,6 +692,16 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .nwc textarea{width:100%;font:inherit;color:var(--tx);background:#f7f8fc;border:1px solid var(--bd);border-radius:12px;padding:10px;resize:vertical}
 .nwup{display:grid;place-items:center;min-height:120px;margin-bottom:8px;border:2px dashed #c6d3ee;border-radius:16px;background:#f7f9ff;color:var(--mut);font-size:13px;overflow:hidden;cursor:pointer}
 .nwup img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.nwl{display:grid;gap:12px}
+.nwa{background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh);padding:14px 16px;display:grid;gap:9px}
+.nwa h3{margin:0;font-size:18px;line-height:1.3;font-weight:700;color:var(--blue);overflow-wrap:anywhere}
+.nwa p{margin:0;font-size:14.5px;line-height:1.55;color:var(--tx);overflow-wrap:anywhere}
+.nwt{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--dim)}
+.nwt .bt{padding:3px 10px;border-radius:999px;background:#e8f0fe;color:var(--blue);font-weight:700}
+.nwf{display:flex;gap:8px;flex-wrap:wrap}
+.nwf button{padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:#fff;font:inherit;font-size:13px;color:var(--blue);cursor:pointer}
+.nwf button.go{background:var(--grad);color:#fff;border:0}
+@media (min-width:900px){.nwl{grid-template-columns:1fr 1fr;align-items:start}}
 </style>
 </head>
 <body>
@@ -712,6 +722,7 @@ body:not(.admin) .chips a.adminonly{display:none!important}
   <a href="#matches" data-v="matches"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='5' width='18' height='16' rx='3'/><path d='M3 10h18M8 3v4M16 3v4'/></svg><span>Matches</span></a>
   <a href="#table" data-v="table"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M9 4v16'/></svg><span>Table</span></a>
   <a href="#scorers" data-v="scorers"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='4'/></svg><span>Scorers</span></a>
+  <a href="#news" data-v="news"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5'/></svg><span>News</span></a>
   <a href="#predict" data-v="predict"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg><span>Predict</span></a>
 </nav>
 
@@ -1403,7 +1414,7 @@ function nextOf(id,m){
 function whenTxt(x){var d=S.dates[x.ri],t=S.times[x.k];return d?(" on "+fmtShort(d)+(t?" at "+t:"")):", date to be confirmed"}
 function formTxt(f){return f.slice(-5).join(" ")}
 function trail(f,c){var n=0,i;for(i=f.length-1;i>=0&&f[i]===c;i--)n++;return n}
-function newsGen(m){
+function newsGenOld(m){
   if(!isPl(m))return newsPreview(m);
   var r=S.res[m.k],hh=+r[0],aa=+r[1],H=m.h,A=m.a,draw=hh===aa,W=hh>aa?H:H===A?H:(aa>hh?A:H),Lz=W===H?A:H,
       ws=Math.max(hh,aa),ls=Math.min(hh,aa),diff=ws-ls,T0=tblUpTo(m,false),T1=tblUpTo(m,true),
@@ -1440,13 +1451,186 @@ function newsPreview(m){
   b.push(a.pos===1||c.pos===1?"With the top spot in the picture, every point counts. Who blinks first? \ud83d\udc40":"Both sides need the points. Who takes all three? \ud83d\udd25");
   return {t:"Preview: "+tn(m.h)+" v "+tn(m.a),b:b.join("\n\n")}}
 
+/* ---------- NEWSROOM: seven news bots that read every result, table, fixture, scorer, stat and odds ---------- */
+var BR=Math.random,nl=12,nf="all",nx={},nwm="",ROOM=[],ROOMK="";
+function hsh(s){var h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mkR(s){var a=hsh(s);return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function noEmo(s){return s.replace(/[\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g,"").replace(/ +([.,;:!?])/g,"$1").replace(/ {2,}/g," ").replace(/ +$/mg,"")}
+function bp(a){return a[Math.floor(BR()*a.length)]}
+function jn(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+function dsig(){return String(hsh(JSON.stringify([S.res,S.sc,S.dates,S.times,S.names,S.legs])))}
+function pct(x){return Math.round(x*100)+"%"}
+function pn(id){return plr(id).p}
+function sgn(n){return (n>0?"+":"")+n}
+function gdTxt(r){return sgn(r.gd)}
+function csTo(id,m){var n=0;fxList().forEach(function(x){if((x.h!==id&&x.a!==id)||!isPl(x)||chronCmp(x,m)>0)return;var r=S.res[x.k];if((x.h===id?+r[1]:+r[0])===0)n++});return n}
+function mvTxt(id,T0,T1){var a=rowOf(T0,id),c=rowOf(T1,id);
+  if(!a.r.p)return tn(id)+" open their account in "+ord(c.pos)+" place on "+pp(c.r.pts);
+  return c.pos<a.pos?tn(id)+" climb from "+ord(a.pos)+" to "+ord(c.pos)+" on "+pp(c.r.pts):c.pos>a.pos?tn(id)+" drop from "+ord(a.pos)+" to "+ord(c.pos)+" on "+pp(c.r.pts):tn(id)+" stay "+ord(c.pos)+" on "+pp(c.r.pts)}
+function runTxt(f){var w=trail(f,"W"),l=trail(f,"L"),u=0,i;for(i=f.length-1;i>=0&&f[i]!=="L";i--)u++;
+  return w>=2?w+" wins in a row":l>=2?l+" defeats in a row":u>=3?"unbeaten in "+u:""}
+function h2hTxt(m){var o=fxList().filter(function(x){return x.pk===m.pk&&x.k!==m.k&&isPl(x)})[0];if(!o)return "";
+  var r=S.res[o.k];return "In the other leg, "+tn(o.h)+" "+r[0]+"\u2013"+r[1]+" "+tn(o.a)+"."}
+function plOf(id){var L=scorers(),i;for(i=0;i<L.length;i++)if(L[i].team===id)return L[i];return null}
+function nextTxt(id,m){var x=nextOf(id,m);if(!x)return "";var op=x.h===id?x.a:x.h,o=rowOf(table(),op);return "Next up for "+tn(id)+": "+tn(op)+whenTxt(x)+(o.pos?" ("+ord(o.pos)+", "+pp(o.r.pts)+")":"")+"."}
+function poiS(l){var e=Math.exp(-l),k=0,p=1;do{k++;p*=BR()}while(p>e);return k-1}
+function simTitle(){
+  var T=table(),U=fxList().filter(isUp),n=2000,win={},i,j,m,x,y,a,c,best,Q,ls;
+  if(!U.length)return null;S.ids.forEach(function(id){win[id]=0});ls=U.map(function(q){return lam(q)});
+  for(i=0;i<n;i++){Q={};T.forEach(function(r){Q[r.i]={pts:r.pts,gd:r.gd,gf:r.gf}});
+    for(j=0;j<U.length;j++){m=U[j];x=poiS(ls[j][0]);y=poiS(ls[j][1]);a=Q[m.h];c=Q[m.a];a.gf+=x;c.gf+=y;a.gd+=x-y;c.gd+=y-x;if(x>y)a.pts+=3;else if(y>x)c.pts+=3;else{a.pts++;c.pts++}}
+    best=null;S.ids.forEach(function(id){var q=Q[id],z=best===null?null:Q[best];if(!z||q.pts>z.pts||(q.pts===z.pts&&(q.gd>z.gd||(q.gd===z.gd&&q.gf>z.gf))))best=id});win[best]++}
+  return S.ids.map(function(id){return {i:id,p:win[id]/n}}).sort(function(p,q){return q.p-p.p})}
+
+/* bot 1: Match Reporter (full-time reports) */
+function botMatch(m){
+  if(!isPl(m))return botPrev(m);
+  BR=mkR("m"+m.k+dsig());
+  var r=S.res[m.k],hh=+r[0],aa=+r[1],H=m.h,A=m.a,dr=hh===aa,W=hh>aa?H:A,Lz=W===H?A:H,ws=Math.max(hh,aa),ls=Math.min(hh,aa),df=ws-ls,tot=hh+aa,
+  T0=tblUpTo(m,false),T1=tblUpTo(m,true),b=[],t,d=S.dates[m.ri],o=S.sc&&S.sc[m.k],sh=(o&&o.h||[]).map(function(q){return q[0]+(+q[1]>1?" ("+q[1]+")":"")}),sa=(o&&o.a||[]).map(function(q){return q[0]+(+q[1]>1?" ("+q[1]+")":"")}),w1=rowOf(T1,W),l1=rowOf(T1,Lz),f,s,x,sp=[];
+  if(dr)t=tot===0?bp(["Nothing to separate "+tn(H)+" and "+tn(A)+" in a goalless stalemate","Goalless: "+tn(H)+" and "+tn(A)+" cancel each other out"]):bp([tn(H)+" and "+tn(A)+" share the spoils in a "+hh+"\u2013"+aa+" draw",tn(H)+" "+hh+"\u2013"+aa+" "+tn(A)+": honours even"]);
+  else if(df>=3)t=bp([tn(W)+" hammer "+tn(Lz)+" "+ws+"\u2013"+ls+" in a statement win","Rampant "+tn(W)+" run riot against "+tn(Lz),ws+"\u2013"+ls+"! "+tn(W)+" blow "+tn(Lz)+" away"]);
+  else if(df===2)t=bp([tn(W)+" cruise past "+tn(Lz)+" "+ws+"\u2013"+ls,tn(W)+" too good for "+tn(Lz)+" "+ws+"\u2013"+ls]);
+  else t=bp([tn(W)+" edge "+tn(Lz)+" in a tight one",tn(W)+" hold on to beat "+tn(Lz)+" "+ws+"\u2013"+ls]);
+  b.push((dr?(tot===0?"Neither side could find a way through, and the points were shared after a tight, tactical battle. \ud83d\udee1\ufe0f":"Goals at both ends and drama all the way, but neither side could land the winner. One point each. \u26bd"):
+    df>=3?bp([tn(W)+" were unstoppable, beating "+tn(Lz)+" "+ws+"\u2013"+ls+" and handing out a "+df+"-goal lesson. \ud83d\udd25","It was one-way traffic. "+tn(W)+" scored "+ws+", "+tn(Lz)+" managed "+ls+", and the "+df+"-goal margin says it all. \ud83d\udca5"]):
+    df===2?tn(W)+" took control and never let go, winning "+ws+"\u2013"+ls+" against "+tn(Lz)+". Two goals clear and in command. \ud83d\udcaa":
+    "Tense, tight and settled by a single goal: "+tn(W)+" beat "+tn(Lz)+" "+ws+"\u2013"+ls+". Small margin, big three points. \ud83d\ude24")+
+    " This Matchday "+(m.ri+1)+" game of the DLS Champions League"+(d?" was played on "+fmtShort(d):" has been completed")+" and produced "+tot+(tot===1?" goal.":" goals."));
+  if(sh.length||sa.length){if(sh.length)sp.push(tn(H)+": "+jn(sh));if(sa.length)sp.push(tn(A)+": "+jn(sa));b.push("On the scoresheet: "+sp.join(". ")+".")}
+  b.push(dr?mvTxt(H,T0,T1)+", while "+mvTxt(A,T0,T1)+".":mvTxt(W,T0,T1)+", while "+mvTxt(Lz,T0,T1)+".");
+  if(w1.pos===1&&!dr){x=T1[1];b.push(tn(W)+" are top of the table"+(x?", "+(w1.r.pts-x.pts?pp(w1.r.pts-x.pts)+" clear of "+tn(x.i):"level on points with "+tn(x.i)+" but ahead on goal difference"):"")+". \ud83d\udc51")}
+  [dr?H:W,dr?A:Lz].forEach(function(id,q){var rr=rowOf(T1,id).r,tx=(dr||q===0?"":""),u=runTxt(rr.f);
+    s="By the numbers, "+tn(id)+" have "+rr.gf+" goals for and "+rr.ga+" against ("+sgn(rr.gd)+") after "+rr.p+(rr.p===1?" game":" games")+", form "+formTxt(rr.f)+(u?" ("+u+")":"")+".";
+    if((id===H?hh:aa)>0&&(id===H?aa:hh)===0)s+=" It was a clean sheet, the "+ord(csTo(id,m))+" of their season.";
+    b.push(s)});
+  f=plOf(W);if(!dr&&f&&f.rk===1&&f.g>0)b.push(pn(W)+" ("+tn(W)+") now leads the Golden Boot race with "+f.g+(f.g===1?" goal":" goals")+" in "+f.mp+" played.");
+  x=h2hTxt(m);if(x)b.push(x);
+  x=[nextTxt(dr?H:W,m),nextTxt(dr?A:Lz,m)].filter(Boolean);
+  b.push(x.length?x.join(" "):"That was the last scheduled league game for both sides.");
+  return {t:t,b:b.join("\n\n")}}
+
+/* bot 2: Preview Bot (before kick-off, uses form, table, scorers and the Predict model) */
+function botPrev(m){
+  BR=mkR("p"+m.k+dsig());
+  var H=m.h,A=m.a,T=table(),a=rowOf(T,H),c=rowOf(T,A),b=[],t,g,ph,pd,pa,bi=0,bj=0,i,j,l,fav,x,gh=goalsLast(H,m,5),ga=goalsLast(A,m,5),kh=plOf(H),ka=plOf(A),gap=Math.abs(a.r.pts-c.r.pts);
+  t=bp(["Preview: "+tn(H)+" v "+tn(A),"Match preview: "+tn(H)+" take on "+tn(A),tn(H)+" v "+tn(A)+": all you need to know"]);
+  b.push("Matchday "+(m.ri+1)+" brings "+tn(H)+" ("+ord(a.pos)+", "+pp(a.r.pts)+(a.r.f.length?", form "+formTxt(a.r.f):"")+") against "+tn(A)+" ("+ord(c.pos)+", "+pp(c.r.pts)+(c.r.f.length?", form "+formTxt(c.r.f):"")+")"+whenTxt(m)+". \u26bd");
+  b.push(a.pos===1||c.pos===1?"With the top spot in the picture, every point counts. "+(gap?"The gap between them is "+pp(gap)+".":"They are level on points."):gap<=3?"Only "+pp(gap)+" separate the two, so the winner could jump the other in the table.":tn(a.r.pts>c.r.pts?H:A)+" are "+pp(gap)+" ahead, but the points are still there to be won.");
+  if(a.r.p||c.r.p)b.push(tn(H)+" have scored "+a.r.gf+" and conceded "+a.r.ga+" so far"+(gh.n?", with "+gh.g+" goals in their last "+gh.n+(gh.n===1?" game":" games"):"")+". "+tn(A)+" have scored "+c.r.gf+" and conceded "+c.r.ga+(ga.n?", with "+ga.g+" goals in their last "+ga.n+(ga.n===1?" game":" games"):"")+".");
+  x=h2hTxt(m);if(x)b.push(x);
+  if(kh||ka)b.push("Players to watch: "+[kh&&kh.g?pn(H)+" ("+tn(H)+", "+kh.g+" goals)":"",ka&&ka.g?pn(A)+" ("+tn(A)+", "+ka.g+" goals)":""].filter(Boolean).join(" and ")+".");
+  try{g=gridC(m);ph=prob(g,function(i,j){return i>j?1:0});pd=prob(g,function(i,j){return i===j?1:0});pa=prob(g,function(i,j){return i<j?1:0});l=lam(m);
+    for(i=0;i<=NG;i++)for(j=0;j<=NG;j++)if(g[i][j]>g[bi][bj]){bi=i;bj=j}
+    fav=ph>=pa?H:A;
+    b.push("The numbers behind the Predict tab make "+(Math.abs(ph-pa)<.08?"this a coin flip: "+tn(H)+" "+pct(ph)+", draw "+pct(pd)+", "+tn(A)+" "+pct(pa):tn(fav)+" favourites at "+pct(Math.max(ph,pa))+" to win, with a draw at "+pct(pd)+" and "+tn(fav===H?A:H)+" at "+pct(Math.min(ph,pa)))+". Expected goals: "+l[0].toFixed(1)+" for "+tn(H)+", "+l[1].toFixed(1)+" for "+tn(A)+". Most likely score: "+bi+"\u2013"+bj+". \ud83d\udcca")}catch(e){}
+  return {t:t,b:noEmo(b.join("\n\n"))}}
+
+/* bot 3: Table Watch (title race, chasing pack, relegation end, title odds from simulation) */
+function botTable(){
+  var T=table(),L=fxList(),pl=L.filter(isPl).length,up=L.filter(isUp).length;if(!pl)return null;
+  BR=mkR("t"+dsig());
+  var a=T[0],c=T[1],d=T[2],z=T[T.length-1],ch=champion(),b=[],t,so=null,g=c?a.pts-c.pts:0;
+  try{so=simTitle()}catch(e){}
+  t=ch?tn(a.i)+" are the champions":g>0?bp([tn(a.i)+" lead the way, "+pp(g)+" clear",tn(a.i)+" set the pace at the top"]):bp(["Title race tight: "+tn(a.i)+" and "+tn(c.i)+" level",tn(a.i)+" top on goal difference"]);
+  b.push(tn(a.i)+" "+(ch?"finished":"are")+" top with "+pp(a.pts)+" from "+a.p+" games ("+a.w+"W "+a.d+"D "+a.l+"L, "+a.gf+" scored, "+a.ga+" conceded). "+(ch?"The title is "+(ch.why==="clinched"?"clinched: nobody can catch them.":"theirs."):(c?tn(c.i)+" are "+(g?pp(g)+" behind":"level on points, behind on goal difference")+(d?" and "+tn(d.i)+" are third on "+pp(d.pts):"")+". \ud83d\udc51":"")));
+  if(T.length>3)b.push("The chasing pack: "+T.slice(1,Math.min(5,T.length)).map(function(r,q){return ord(q+2)+" "+tn(r.i)+" ("+r.pts+" pts, "+sgn(r.gd)+")"}).join(", ")+".");
+  if(T.length>2)b.push("At the bottom, "+tn(z.i)+" have "+pp(z.pts)+" from "+z.p+(z.p===1?" game":" games")+", "+pp(T[T.length-2].pts-z.pts)+" behind "+tn(T[T.length-2].i)+".");
+  if(so&&!ch){var top=so.filter(function(q){return q.p>=.01}).slice(0,4);if(top.length)b.push("Title chances from 2,000 simulations of the remaining "+up+" fixtures: "+top.map(function(q){return tn(q.i)+" "+pct(q.p)}).join(", ")+". \ud83c\udfc6")}
+  b.push(pl+" of "+L.length+" league games are done, "+up+" still to play"+(up?", so every result can still move the table.":"."));
+  return {t:t,b:b.join("\n\n")}}
+
+/* bot 4: Golden Boot Bot (top scorers, Golden Glove, biggest hauls, goal stats) */
+function botScorers(){
+  var L=scorers(),D=defenders(),F=fxList().filter(isPl),tot=0,hv=null,b=[],t;if(!L.length||!F.length||!L[0].g)return null;
+  BR=mkR("s"+dsig());
+  F.forEach(function(m){var r=S.res[m.k];tot+=(+r[0])+(+r[1]);[[m.h,+r[0]],[m.a,+r[1]]].forEach(function(q){if(!hv||q[1]>hv.g)hv={id:q[0],g:q[1],m:m}})});
+  var a=L[0],c=L[1],tied=c&&c.g===a.g;
+  t=tied?tn(a.team)+" and "+tn(c.team)+" level in the Golden Boot race":pn(a.team)+" leads the Golden Boot race with "+a.g+" goals";
+  b.push(pn(a.team)+" ("+(a.club||tn(a.team))+") "+(tied?"and "+pn(c.team)+" ("+(c.club||tn(c.team))+") share":"holds")+" the top spot with "+a.g+" goals, "+(a.mp?(a.g/a.mp).toFixed(1):"0.0")+" per game over "+a.mp+" played. "+(!tied&&c?"Next is "+pn(c.team)+" on "+c.g+(c.g===a.g-1?", just one behind":", "+(a.g-c.g)+" back")+".":"")+" \u26bd");
+  if(L.length>2)b.push("The top five: "+L.slice(0,5).map(function(o){return o.rk+". "+o.name+" "+o.g}).join(", ")+".");
+  if(D.length)b.push("Golden Glove: "+D[0].name+" ("+(D[0].club||tn(D[0].team))+") has the best defence with "+D[0].g+" conceded in "+D[0].mp+" games ("+D[0].pg.toFixed(1)+" per game) and "+D[0].cs+" clean sheet"+(D[0].cs===1?"":"s")+". \ud83e\udde4"+(D[1]?" "+D[1].name+" is next on "+D[1].pg.toFixed(1)+" per game.":""));
+  b.push("The league has produced "+tot+" goals in "+F.length+" games, "+(tot/F.length).toFixed(1)+" per game. The biggest haul in one match is "+hv.g+" by "+tn(hv.id)+" ("+tn(hv.m.h)+" "+S.res[hv.m.k][0]+"\u2013"+S.res[hv.m.k][1]+" "+tn(hv.m.a)+"). \ud83d\udd25");
+  return {t:t,b:b.join("\n\n")}}
+
+/* bot 5: Form Watch (streaks, best attack, tightest defence, biggest win) */
+function botForm(){
+  var T=table().filter(function(r){return r.p>0}),F=fxList().filter(isPl),b=[],t,hot=null,cold=null,unb=null,bw=null,i;if(T.length<2)return null;
+  BR=mkR("f"+dsig());
+  T.forEach(function(r){r.w2=trail(r.f,"W");r.l2=trail(r.f,"L");r.u2=0;for(i=r.f.length-1;i>=0&&r.f[i]!=="L";i--)r.u2++;
+    if(!hot||r.w2>hot.w2)hot=r;if(!cold||r.l2>cold.l2)cold=r;if(!unb||r.u2>unb.u2)unb=r});
+  var att=T.slice().sort(function(p,q){return q.gf/q.p-p.gf/p.p})[0],def=T.slice().sort(function(p,q){return p.ga/p.p-q.ga/q.p})[0],leak=T.slice().sort(function(p,q){return q.ga/q.p-p.ga/p.p})[0];
+  F.forEach(function(m){var r=S.res[m.k],df=Math.abs(r[0]-r[1]);if(!bw||df>bw.df)bw={m:m,df:df,r:r}});
+  t=hot&&hot.w2>=2?tn(hot.i)+" on a "+hot.w2+"-game winning run":"Form guide: who is hot and who is not";
+  b.push((hot&&hot.w2>=2?tn(hot.i)+" are the form team with "+hot.w2+" wins in a row. \ud83d\udd25 ":"Nobody has put together a winning run of more than one game yet. ")+(unb&&unb.u2>=3?tn(unb.i)+" are unbeaten in "+unb.u2+". ":"")+(cold&&cold.l2>=2?"At the other end, "+tn(cold.i)+" have lost "+cold.l2+" in a row and need a response. \ud83d\ude2c":""));
+  b.push("Best attack: "+tn(att.i)+" average "+(att.gf/att.p).toFixed(1)+" goals a game ("+att.gf+" in "+att.p+"). Tightest defence: "+tn(def.i)+" concede "+(def.ga/def.p).toFixed(1)+" a game. "+(leak.i!==def.i?"The leakiest back line belongs to "+tn(leak.i)+" at "+(leak.ga/leak.p).toFixed(1)+" a game.":""));
+  if(bw&&bw.df>0)b.push("Biggest win so far: "+tn(bw.m.h)+" "+bw.r[0]+"\u2013"+bw.r[1]+" "+tn(bw.m.a)+", a "+bw.df+"-goal margin. \ud83d\udca5");
+  b.push("Recent form (latest on the right): "+T.slice(0,6).map(function(r){return abbr(nm(r.i))+" "+formTxt(r.f)}).join(" | ")+".");
+  return {t:t,b:b.join("\n\n")}}
+
+/* bot 6: Roundup Bot (the latest matchday in one story) */
+function botRound(){
+  var P=fxList().filter(isPl).sort(chronCmp),la=P[P.length-1],ri,ms,pl,up,b=[],t,tot=0,dw=0,bg=null;if(!la)return null;
+  BR=mkR("r"+dsig());ri=la.ri;ms=fxList().filter(function(x){return x.ri===ri});pl=ms.filter(isPl);up=ms.filter(isUp);
+  pl.forEach(function(m){var r=S.res[m.k],df=Math.abs(r[0]-r[1]);tot+=(+r[0])+(+r[1]);if(r[0]===r[1]||+r[0]===+r[1])dw++;if(!bg||df>bg.df)bg={m:m,df:df,r:r}});
+  t="Matchday "+(ri+1)+(up.length?": results so far":": all the results");
+  b.push(pl.map(function(m){var r=S.res[m.k];return tn(m.h)+" "+r[0]+"\u2013"+r[1]+" "+tn(m.a)}).join("\n"));
+  b.push(pl.length+" "+(pl.length===1?"game":"games")+" played, "+tot+" goals ("+(tot/pl.length).toFixed(1)+" per game) and "+dw+(dw===1?" draw":" draws")+". "+(bg&&bg.df>=2?"The biggest margin was "+tn(bg.m.h)+" "+bg.r[0]+"\u2013"+bg.r[1]+" "+tn(bg.m.a)+". \ud83d\udca5":"Every game was close. \ud83d\ude24"));
+  var T=table();b.push("The table now: "+T.slice(0,3).map(function(r,q){return ord(q+1)+" "+tn(r.i)+" ("+r.pts+")"}).join(", ")+(T.length>3?", and "+tn(T[T.length-1].i)+" bottom on "+T[T.length-1].pts:"")+".");
+  if(up.length)b.push("Still to come this matchday: "+up.map(function(m){return tn(m.h)+" v "+tn(m.a)+whenTxt(m)}).join("; ")+".");
+  return {t:t,b:b.join("\n\n")}}
+
+/* bot 7: Odds Desk (win probabilities for the next fixtures, from the same model as the Predict tab) */
+function botOdds(){
+  var U=fxList().filter(isUp).sort(chronCmp).slice(0,5),R=[],b=[],t,fv,tg;if(!U.length||!fxList().some(isPl))return null;
+  BR=mkR("o"+dsig());
+  U.forEach(function(m){var g=gridC(m),i,j,bi=0,bj=0;for(i=0;i<=NG;i++)for(j=0;j<=NG;j++)if(g[i][j]>g[bi][bj]){bi=i;bj=j}
+    R.push({m:m,h:prob(g,function(i,j){return i>j?1:0}),d:prob(g,function(i,j){return i===j?1:0}),a:prob(g,function(i,j){return i<j?1:0}),s:bi+"\u2013"+bj})});
+  fv=R.slice().sort(function(p,q){return Math.max(q.h,q.a)-Math.max(p.h,p.a)})[0];tg=R.slice().sort(function(p,q){return Math.abs(p.h-p.a)-Math.abs(q.h-q.a)})[0];
+  t=tn(fv.h>=fv.a?fv.m.h:fv.m.a)+" the strongest favourites in the next round of games";
+  b.push("Our odds desk ran the numbers on the next "+R.length+(R.length===1?" game":" games")+", using each team's attack and defence strength from the results so far:");
+  b.push(R.map(function(x){return tn(x.m.h)+" v "+tn(x.m.a)+": "+pct(x.h)+" / "+pct(x.d)+" / "+pct(x.a)+" (likely "+x.s+")"}).join("\n"));
+  b.push("Biggest favourites: "+tn(fv.h>=fv.a?fv.m.h:fv.m.a)+" at "+pct(Math.max(fv.h,fv.a))+" to win. "+(tg.m.k!==fv.m.k?"Closest call: "+tn(tg.m.h)+" v "+tn(tg.m.a)+", separated by just "+Math.round(Math.abs(tg.h-tg.a)*100)+" percentage points. \ud83d\udc40":"")+" Figures read home win / draw / away win and are for fun, not cash.");
+  return {t:t,b:noEmo(b.join("\n\n"))}}
+
+/* put it all together */
+function cutB(b){var ps=b.split("\n\n"),o="";ps.forEach(function(p){if((o?o+"\n\n":"").length+p.length<=1500)o+=(o?"\n\n":"")+p});return o||b.slice(0,1500)}
+function artFor(m,x){x=x||botMatch(m);var pl=isPl(m),d=S.dates[m.ri];return {id:"x"+m.k,bot:pl?"m":"p",tag:pl?"Match report":"Preview",t:noEmo(x.t),b:noEmo(x.b),k:m.k,when:"Matchday "+(m.ri+1)+(d?" \u00b7 "+fmtShort(d):"")}}
+function newsroom(){
+  var k=dsig();if(ROOMK===k)return ROOM;
+  var out=[],L=fxList(),P2=L.filter(isPl).sort(chronCmp).reverse(),U=L.filter(isUp).sort(chronCmp);
+  [["r","Roundup Bot",botRound],["t","Table Watch",botTable],["s","Golden Boot Bot",botScorers],["f","Form Watch",botForm],["o","Odds Desk",botOdds]].forEach(function(d){var x=null;try{x=d[2]()}catch(e){}if(x)out.push({id:d[0],bot:d[0],tag:d[1],t:noEmo(x.t),b:noEmo(x.b),when:"League-wide"})});
+  P2.concat(U).forEach(function(m){try{out.push(artFor(m))}catch(e){}});
+  ROOM=out;ROOMK=k;return out}
+function artCard(a){var ps=a.b.split("\n\n"),open=nx[a.id],pr=function(p){return "<p>"+esc(p).replace(/\n/g,"<br>")+"</p>"};
+  return "<article class='nwa'><div class='nwt'><span class='bt'>"+esc(a.tag)+"</span><span>"+esc(a.when||"")+"</span></div><h3>"+esc(a.t)+"</h3>"+(open?ps.map(pr).join(""):pr(ps[0]))+
+  "<div class='nwf'>"+(ps.length>1?"<button data-nx='"+a.id+"'>"+(open?"Show less":"Read full story")+"</button>":"")+(a.k&&cur.v!=="match"?"<button data-gom='"+a.k+"'>Match page</button>":"")+(admin&&a.k?"<button class='go' data-nwpub='"+a.k+"'>Post to match page</button>":"")+"</div></article>"}
+var NFS=[["all","All"],["m","Reports"],["p","Previews"],["t","Table"],["s","Players"],["f","Form"],["o","Odds"],["r","Roundup"]];
+function vNews(){
+  var R=newsroom(),L=R.filter(function(a){return nf==="all"||a.bot===nf});
+  return "<div class='flt'>"+NFS.map(function(o){return "<button data-nf='"+o[0]+"' class='"+(nf===o[0]?"on":"")+"'>"+o[1]+"</button>"}).join("")+"</div>"+
+  "<div class='note' style='margin:0 2px 10px'>Written automatically by the DLS Newsroom bots from live results, the table, fixtures, scorers and odds. Stories update when scores change.</div>"+
+  (L.length?"<div class='nwl'>"+L.slice(0,nl).map(artCard).join("")+"</div>"+(L.length>nl?"<div class='nwf' style='justify-content:center;margin-top:12px'><button data-nm='1'>Show more stories ("+(L.length-nl)+" left)</button></div>":""):"<p class='empty'>No stories yet. The bots start writing as soon as results are published.</p>")+(nwm?"<div class='note'>"+esc(nwm)+"</div>":"")}
+async function nwPublish(k){
+  var m=FX()[k],a,x;if(!admin||!m)return;a=artFor(m);
+  try{await addDoc(collection(db,"news"),{k:k,title:a.t.slice(0,120),body:cutB(a.b),src:"DLS Newsroom",img:"",t:Date.now()});nwm="Posted to the match page."}
+  catch(e){nwm=e&&e.code==="permission-denied"?"Not allowed yet. The news rule needs adding in Firestore rules.":"Could not post. Try again."}
+  renderView()}
+document.getElementById("view").addEventListener("click",function(e){var b;
+  if((b=e.target.closest("[data-nm]"))){nl+=12;renderView();return}
+  if((b=e.target.closest("[data-nf]"))){nf=b.getAttribute("data-nf");nl=12;renderView();return}
+  if((b=e.target.closest("[data-nx]"))){var id=b.getAttribute("data-nx");nx[id]=!nx[id];renderView();return}
+  if((b=e.target.closest("[data-gom]"))){location.hash="match-"+b.getAttribute("data-gom");return}
+  if(admin&&(b=e.target.closest("[data-nwpub]")))nwPublish(b.getAttribute("data-nwpub"))});
+function newsGen(m){var x=botMatch(m);return {t:noEmo(x.t).slice(0,120),b:cutB(noEmo(x.b))}}
+
 function vMatch(k){
   var m=fxList().filter(function(x){return x.k===k})[0];
   var h="<div class='tph'><div><h1>Match details</h1><div class='tps2'>"+(m?"Matchday "+(m.ri+1):"")+"</div></div><button data-back='1'>"+BACK+"Back</button></div>";
   if(!m)return h+"<p class='empty'>Match not found.</p>";
   h+=resCard(m,null)+
     "<div class='flt' style='margin-top:4px'><button data-go='team-"+m.h+"'>"+esc(nm(m.h))+"</button><button data-go='team-"+m.a+"'>"+esc(nm(m.a))+"</button></div>";
-  newsSub(k);h+=newsHTML();
+  newsSub(k);h+="<h2 class='tps'>Newsroom</h2>"+artCard(artFor(m))+newsHTML();
   if(S.legs===2){
     var o=fxList().filter(function(x){return x.pk===m.pk&&x.k!==m.k})[0];
     if(o)h+="<h2 class='tps'>Other leg</h2>"+card(o)+aggHTML(m.pk);
@@ -1466,7 +1650,7 @@ function renderView(){
     if(a.getAttribute("data-v")===cur.v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   document.body.setAttribute("data-v",cur.v);
   if(!loaded&&!admin&&cur.v!=="predict"){v.innerHTML=SKEL;return}
-  v.innerHTML=cur.v==="admin"?vAdmin():cur.v==="scorers"?vScorers():cur.v==="predict"?vPredict():cur.v==="matches"?vMatches():cur.v==="table"?vTable():isM?vMatch(cur.k):isT?vTeam(cur.i):vOverview();
+  v.innerHTML=cur.v==="admin"?vAdmin():cur.v==="scorers"?vScorers():cur.v==="news"?vNews():cur.v==="predict"?vPredict():cur.v==="matches"?vMatches():cur.v==="table"?vTable():isM?vMatch(cur.k):isT?vTeam(cur.i):vOverview();
   if(cur.v==="predict")pSync();
   drawSlip();postRender(pre);
   document.title=(isT?nm(cur.i)+" | ":"")+"DLS Champions League";
@@ -1777,7 +1961,7 @@ return h+"<div style='height:170px'></div>"}
 function route(){
   var h=location.hash.replace("#",""),m=/^team-(\d+)$/.exec(h),mm=/^match-([\d-]+)$/.exec(h);
   if(m&&!(cur.v==="team"&&cur.i===+m[1])){tt="ov";h2=null}
-  cur=mm?{v:"match",k:mm[1]}:m?{v:"team",i:+m[1]}:{v:(h==="matches"||h==="table"||h==="predict"||(h==="admin"&&admin)||h==="scorers")?h:"overview"};
+  cur=mm?{v:"match",k:mm[1]}:m?{v:"team",i:+m[1]}:{v:(h==="matches"||h==="table"||h==="predict"||(h==="admin"&&admin)||h==="scorers"||h==="news")?h:"overview"};
   renderView();window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",function(){navCount++;route()});
