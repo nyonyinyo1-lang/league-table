@@ -587,6 +587,8 @@ body:not(.admin) .chips a.adminonly{display:none!important}
 .jbt:disabled{opacity:.9;cursor:default}
 
 .jpe{margin:12px 0;padding:14px;border-radius:16px;background:#e6f4ea;color:#14602b;font-weight:700;text-align:center}
+
+.bt.jpbt{border-left:5px solid #f5b800;background:linear-gradient(90deg,#fff8d6,#fff 40%)}
 </style>
 </head>
 <body>
@@ -863,7 +865,7 @@ function jpLocked(g){return g.some(function(m){return played(m.k)})||Date.now()>
 function jpCreate(){
   var g=jpGames(),pool=fxList().filter(isUp),i,j,t;
   if(pool.length<12){alert("Only "+pool.length+" games are left to play. A jackpot needs 12.");return}
-  if(g&&g.some(isUp)&&!confirm("A jackpot is still running. Replace it with a new one? Everyone's picks for it will be lost."))return;
+  if(g&&g.some(isUp)&&!confirm("A jackpot is still running. Start a new one? Players who already entered keep their entry for the old games."))return;
   for(i=pool.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=pool[i];pool[i]=pool[j];pool[j]=t}
   var pr=Math.max(0,Math.floor(+document.getElementById("jpprize").value)||20000000);
   S.jp={id:"j"+Date.now(),prize:pr,keys:pool.slice(0,12).sort(function(a,b){return a.ri-b.ri||(a.lg||0)-(b.lg||0)}).map(function(m){return m.k}),t:Date.now()};
@@ -873,16 +875,28 @@ function jpAdminCard(){var g=jpGames(),pl=g?g.filter(function(m){return played(m
 function jpBanner(){var g=jpGames();if(!g||!g.length)return "";
   return "<button class='jpb' data-jp='open'><small>\ud83c\udfc6 Mega Jackpot</small><b>"+jpMoney(S.jp.prize)+"</b><span>Stake KSh "+JP_STAKE+" \u00b7 predict "+g.length+" games \u00b7 play money</span><i>Play now</i></button>"}
 var JP_STAKE=100;
-function jpBal(){var g=jpGames();if(!g||!P.jp||!P.jp.paid||P.jp.id!==S.jp.id)return {st:0,ret:0,state:"none"};
-  var pk=P.jp.picks||{},done=0,bad=0;
+function jpEG(e){var F=FX();return (e.keys||[]).map(function(k){return F[k]}).filter(Boolean)}
+function jpBal(e){if(!e||!e.paid)return {st:0,ret:0,state:"none"};var g=jpEG(e),pk=e.picks||{},done=0,bad=0;
   g.forEach(function(m){if(played(m.k)){done++;if(pk[m.k]!==jpOut(m))bad++}});
   if(bad)return {st:JP_STAKE,ret:0,state:"lost"};
-  if(done===g.length)return {st:JP_STAKE,ret:+S.jp.prize||0,state:"won"};
+  if(g.length&&done===g.length)return {st:JP_STAKE,ret:+e.prize||0,state:"won"};
   return {st:JP_STAKE,ret:0,state:"open"}}
+function jpSync(){if(P.jp&&S.jp&&P.jp.id!==S.jp.id){if(P.jp.paid)(P.jph=P.jph||[]).push(P.jp);P.jp=null;pSave()}}
+function jpAll(){jpSync();return (P.jph||[]).concat(P.jp&&P.jp.paid?[P.jp]:[])}
+function jpCode(){var used=P.bets.map(function(x){return x.code}).concat((P.jph||[]).map(function(x){return x.code})),c,i;
+  do{c="JP";for(i=0;i<3;i++)c+=CODE_CH.charAt(Math.floor(Math.random()*CODE_CH.length))}while(used.indexOf(c)>=0);return c}
+function od(v){return v==null?"-":Number(v).toFixed(2)}
+function jpModel(e){var g=jpEG(e),pk=e.picks||{},jb=jpBal(e),L=fxList(),m={code:e.code,dt:fmtBetDT(e.t),st:jb.state,stx:ST[jb.state].toUpperCase(),stake:JP_STAKE,pr:null,title:"Jackpot ("+g.length+")",wl:jb.state==="won"?"Won":"Possible Win",wv:jb.state==="won"?jb.ret:(+e.prize||0),picks:[],settled:0};
+  g.forEach(function(x){var v=pk[x.k],pl=played(x.k),gid="-",d=S.dates[x.ri],t=S.times[x.k],i,dt="-",r=pl?S.res[x.k]:null;
+    for(i=0;i<L.length;i++)if(L[i].k===x.k){gid=String(i+1);break}
+    if(d)dt=d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(2,4)+(t?" \u2013 "+t:"");
+    if(pl)m.settled++;
+    m.picks.push({teams:nm(x.h)+" \u2013 "+nm(x.a),res:pl?(+r[0])+":"+(+r[1]):"-",dt:dt,gid:gid,mkn:"Match result",pn:v==="1"?nm(x.h):v==="2"?nm(x.a):"Draw",odds:null,r:pl?(v===jpOut(x)?"W":"L"):null})});
+  return m}
 function vJackpot(){
-  var g=jpGames(),h="<h2 class='sec' style='margin-top:4px'>Jackpot</h2>";
+  jpSync();var g=jpGames(),h="<h2 class='sec' style='margin-top:4px'>Jackpot</h2>";
   if(!g||!g.length)return h+"<p class='empty'>No jackpot is running right now. Check back soon.</p>";
-  var pk=jpPicks(),n=0,ok=0,done=0,lock=jpLocked(g),jb=jpBal(),paid=jb.state!=="none";
+  var pk=jpPicks(),n=0,ok=0,done=0,lock=jpLocked(g),jb=jpBal(P.jp&&S.jp&&P.jp.id===S.jp.id?P.jp:null),paid=jb.state!=="none";
   g.forEach(function(m){var v=pk[m.k];if(v)n++;if(played(m.k)){done++;if(v&&v===jpOut(m))ok++}});
   var st=!paid?(lock?"Entries closed":n===g.length?"Ready to enter":"Pick all "+g.length+" to enter"):jb.state==="won"?"\ud83c\udf89 You hit the jackpot! "+jpMoney(S.jp.prize):jb.state==="lost"?"Missed the jackpot ("+ok+" correct)":(ok?ok+" correct so far":"You are in. Waiting for results");
   h+="<div class='jph'><small>Win up to</small><b>"+jpMoney(S.jp.prize)+"</b><span>Stake "+jpMoney(JP_STAKE)+" per entry. Get all "+g.length+" right. Shared if more than one player does.</span><div class='jpp'><i style='width:"+Math.round(n*100/g.length)+"%'></i></div><em>"+n+" of "+g.length+" picked \u00b7 "+st+"</em></div>";
@@ -898,7 +912,7 @@ function vJackpot(){
   return h+"<div class='note'>Free to play. This is virtual money with no cash value, and nothing can be bought or withdrawn.</div>"}
 document.getElementById("view").addEventListener("click",function(e){
   var t=e.target.closest("[data-jp]");if(!t||cur.v!=="predict")return;
-  var a=t.getAttribute("data-jp"),g=jpGames();px.jmsg="";
+  var a=t.getAttribute("data-jp"),g=jpGames();px.jmsg="";jpSync();
   if(a==="open"){px.tab="jp";renderView();window.scrollTo(0,0);return}
   if(!g||jpLocked(g))return;
   if(!P.jp||P.jp.id!==S.jp.id)P.jp={id:S.jp.id,picks:{}};
@@ -911,7 +925,7 @@ document.getElementById("view").addEventListener("click",function(e){
     if(!g.every(function(m){return P.jp.picks[m.k]})){px.jmsg="Pick all "+g.length+" games first.";renderView();return}
     if(!P.name){px.jmsg="Enter a nickname on the Markets tab first.";renderView();return}
     if(pBal().free<JP_STAKE){px.jmsg="Not enough balance. The stake is "+jpMoney(JP_STAKE)+".";renderView();return}
-    P.jp.paid=true;P.jp.t=Date.now();px.jmsg="You are in. Good luck!"}
+    P.jp.paid=true;P.jp.t=Date.now();P.jp.keys=S.jp.keys.slice();P.jp.prize=S.jp.prize;P.jp.code=jpCode();px.jmsg="You are in. Good luck!"}
   pSave();lastSync=null;renderView()});
 function vOverview(){
   var L=fxList(),P=L.filter(isPl).reverse(),U=L.filter(isUp);
@@ -1210,7 +1224,7 @@ if(rs.indexOf("L")>=0)return {st:"lost",ret:0,rs:rs};
 if(rs.indexOf(null)>=0)return {st:"open",ret:0,rs:rs};
 for(i=0;i<rs.length;i++)if(rs[i]==="W"){pr*=b.sels[i].odds;won++}
 return won?{st:"won",ret:r2(b.stake*pr),rs:rs}:{st:"void",ret:b.stake,rs:rs}}
-function pBal(){var st=0,ret=0,op=0;P.bets.forEach(function(b){var s=betState(b);st+=b.stake;if(s.st==="open")op+=b.stake;else ret+=s.ret});var jb=jpBal();st+=jb.st;if(jb.state==="open")op+=jb.st;else ret+=jb.ret;var free=START-st+ret;return {free:r2(free),open:r2(op),pts:r2(free+op)}}
+function pBal(){var st=0,ret=0,op=0;P.bets.forEach(function(b){var s=betState(b);st+=b.stake;if(s.st==="open")op+=b.stake;else ret+=s.ret});jpAll().forEach(function(e){var jb=jpBal(e);st+=jb.st;if(jb.state==="open")op+=jb.st;else ret+=jb.ret});var free=START-st+ret;return {free:r2(free),open:r2(op),pts:r2(free+op)}}
 
 /* bet slip */
 function pkOf(K){return K.charAt(0)==="P"?K.slice(2):K.replace(/-\d$/,"")}
@@ -1288,12 +1302,17 @@ var ST={open:"Open",won:"Won",lost:"Lost",void:"Void"};
 function fmtDT(t){var d=new Date(t),p=function(n){return n<10?"0"+n:""+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+", "+p(d.getHours())+":"+p(d.getMinutes())}
 function betNums(b){var s=betState(b),pr=1;b.sels.forEach(function(x){pr*=x.odds});return {s:s,pr:pr,win:r2(b.stake*pr)}}
 function winLine(b,n){return n.s.st==="won"?"Won <b>"+KSH(n.s.ret)+"</b>":n.s.st==="void"?"Returned <b>"+KSH(n.s.ret)+"</b>":"Possible win <b>"+KSH(n.win)+"</b>"}
-function pBets(){if(!P.bets.length)return "<p class='empty'>No bets yet. Tap some odds on the Markets tab.</p>";
-return P.bets.slice().reverse().map(function(b){var n=betNums(b);
-return "<button class='bt' data-bet='"+esc(b.code)+"'><span class='r'><span class='c'>#"+esc(b.code)+"</span><span class='a'>"+KSH(b.stake)+"</span></span>"+
-"<span class='r'><span class='d'>"+fmtDT(b.t)+"</span><span class='sx "+n.s.st+"'>"+ST[n.s.st]+"</span></span>"+
-"<span class='w'>"+winLine(b,n)+"</span></button>"}).join("")+
-"<div class='row' style='margin-top:10px'><button data-preset='1'>Reset my balance</button></div>"}
+function pBets(){
+  var items=P.bets.map(function(b){var n=betNums(b);return {t:b.t,h:"<button class='bt' data-bet='"+esc(b.code)+"'><span class='r'><span class='c'>#"+esc(b.code)+"</span><span class='a'>"+KSH(b.stake)+"</span></span>"+
+    "<span class='r'><span class='d'>"+fmtDT(b.t)+"</span><span class='sx "+n.s.st+"'>"+ST[n.s.st]+"</span></span>"+
+    "<span class='w'>"+winLine(b,n)+"</span></button>"}});
+  jpAll().forEach(function(e){var jb=jpBal(e),w=jb.state==="won"?"Won <b>"+KSH(jb.ret)+"</b>":"Possible win <b>"+KSH(+e.prize||0)+"</b>";
+    items.push({t:e.t,h:"<button class='bt jpbt' data-bet='"+esc(e.code)+"'><span class='r'><span class='c'>#"+esc(e.code)+" \ud83c\udfc6</span><span class='a'>"+KSH(JP_STAKE)+"</span></span>"+
+    "<span class='r'><span class='d'>"+fmtDT(e.t)+" \u00b7 Jackpot</span><span class='sx "+jb.state+"'>"+ST[jb.state]+"</span></span>"+
+    "<span class='w'>"+w+"</span></button>"})});
+  if(!items.length)return "<p class='empty'>No bets yet. Tap some odds on the Markets tab.</p>";
+  items.sort(function(a,b){return b.t-a.t});
+  return items.map(function(x){return x.h}).join("")+"<div class='row' style='margin-top:10px'><button data-preset='1'>Reset my balance</button></div>"}
 /* bet details popup */
 var curBet=null;
 var SVG_BALL="<svg class='bball' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14.5' fill='#fff' stroke='#222' stroke-width='1.8'/><path d='M16 10l5 3.6-1.9 5.9h-6.2L11 13.6z' fill='#222'/><path d='M16 10V5.5M21 13.6l4.3-1.4M19.1 19.5l2.7 3.7M12.9 19.5l-2.7 3.7M11 13.6L6.7 12.2' stroke='#222' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>";
@@ -1312,22 +1331,23 @@ if(r1&&r2)res+=" (agg "+((+r1[0])+(+r2[1]))+":"+((+r1[1])+(+r2[0]))+")"}
 else if(played(K)){r1=S.res[K];res=(+r1[0])+":"+(+r1[1])}
 return {teams:teams,res:res,dt:dt,gid:gid,mkn:x.mkn,pn:x.pn,odds:x.odds,r:r}}
 function fmtBetDT(t){var d=new Date(t),p=function(n){return n<10?"0"+n:""+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+p(d.getFullYear()%100)+" \u2013 "+p(d.getHours())+":"+p(d.getMinutes())}
-function betModel(b){var n=betNums(b),m={code:b.code,dt:fmtBetDT(b.t),st:n.s.st,stx:ST[n.s.st].toUpperCase(),stake:b.stake,pr:n.pr,
+function betModel(b){if(b&&b.keys)return jpModel(b);var n=betNums(b),m={code:b.code,dt:fmtBetDT(b.t),st:n.s.st,stx:ST[n.s.st].toUpperCase(),stake:b.stake,pr:n.pr,
 title:b.sels.length>1?"Multi Bet ("+b.sels.length+")":"Single Bet",
 wl:n.s.st==="won"?"Won":n.s.st==="void"?"Returned":"Possible Win",wv:n.s.st==="won"||n.s.st==="void"?n.s.ret:n.win,picks:[],settled:0};
 b.sels.forEach(function(x,k){var r=n.s.rs[k];if(r)m.settled++;m.picks.push(pickData(x,r))});return m}
 function showBet(code){var b=null,i,m,h,el=document.getElementById("bmodal");
 for(i=0;i<P.bets.length;i++)if(P.bets[i].code===code)b=P.bets[i];
+if(!b)jpAll().forEach(function(e){if(e.code===code)b=e});
 if(!b)return;curBet=b;m=betModel(b);
 h="<div class='bpg'><div class='bph'><button data-bclose='1' aria-label='Back'><svg width='28' height='28' viewBox='0 0 24 24'><path d='M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z' fill='currentColor'/></svg></button><b>"+esc(m.title)+"</b></div>"+
 "<div class='bpc'><div class='bw'><div class='bsec'>Bet info</div>"+
 "<div class='bcard'><div class='bi1'><div><b>"+esc(m.dt)+"</b><small>Bet ID: "+esc(m.code)+"</small></div><span class='bbd "+m.st+"'>"+esc(m.stx)+"</span></div></div>"+
-"<div class='bcard'><div class='bar'><span>Bet Amount</span><b>"+KSH(m.stake)+"</b></div><div class='bar'><span>Total Odds</span><b>"+m.pr.toFixed(2)+"</b></div><div class='bar'><span>"+m.wl+"</span><b>"+KSH(m.wv)+"</b></div></div>"+
+"<div class='bcard'><div class='bar'><span>Bet Amount</span><b>"+KSH(m.stake)+"</b></div><div class='bar'><span>Total Odds</span><b>"+od(m.pr)+"</b></div><div class='bar'><span>"+m.wl+"</span><b>"+KSH(m.wv)+"</b></div></div>"+
 "<div class='bsec'>Your picks ("+m.settled+"/"+m.picks.length+")</div>"+
 m.picks.map(function(x,k){return (k?"<div class='bcn'></div>":"")+"<div class='bk'><div class='bkt'><span><b>"+(k+1)+"</b>"+esc(x.dt)+"</span><span>Game ID: "+esc(x.gid)+"</span></div><div class='bkd'></div>"+
 "<div class='bkm'>"+SVG_BALL+"<span>"+esc(x.teams)+"</span></div>"+
 "<div class='bkl'>Results: <b>"+esc(x.res)+"</b></div><div class='bkl'>Market: "+esc(x.mkn)+"</div>"+
-"<div class='bkp'>"+stIcon(x.r)+"<span class='py'>Your Pick: <b>"+esc(x.pn)+"</b></span><span class='od'>Odds: <b>"+x.odds.toFixed(2)+"</b></span></div></div>"}).join("")+
+"<div class='bkp'>"+stIcon(x.r)+"<span class='py'>Your Pick: <b>"+esc(x.pn)+"</b></span><span class='od'>Odds: <b>"+od(x.odds)+"</b></span></div></div>"}).join("")+
 "</div></div>"+
 "<div class='bfl'><button data-bact='share'><svg viewBox='0 0 24 24'><path fill='currentColor' d='M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z'/></svg>Share</button><i></i>"+
 "<button data-bact='save'><svg viewBox='0 0 24 24'><path fill='currentColor' d='M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z'/></svg>Download</button></div></div>";
@@ -1364,7 +1384,7 @@ function betImage(b,cb){
   g.fillStyle="#fff";g.fillRect(0,y,W,84);tx(m.dt,16,y+28,18,"#3c4043",700);tx("Bet ID: "+m.code,16,y+58,13,C.mut);
   g.font=font(15,700);var bw=g.measureText(m.stx).width+28;rr(W-16-bw,y+14,bw,30,4,m.st==="won"?C.W:m.st==="lost"?C.L:C.D);tx(m.stx,W-16-bw/2,y+29,15,"#fff",700,"center");
   y+=88;g.fillStyle="#fff";g.fillRect(0,y,W,112);
-  [["Bet Amount",KSH(m.stake)],["Total Odds",m.pr.toFixed(2)],[m.wl,KSH(m.wv)]].forEach(function(r,i){tx(r[0],16,y+26+i*34,15,C.mut);tx(r[1],W-16,y+26+i*34,15,C.mut,500,"right")});
+  [["Bet Amount",KSH(m.stake)],["Total Odds",od(m.pr)],[m.wl,KSH(m.wv)]].forEach(function(r,i){tx(r[0],16,y+26+i*34,15,C.mut);tx(r[1],W-16,y+26+i*34,15,C.mut,500,"right")});
   y+=112;tx("YOUR PICKS ("+m.settled+"/"+m.picks.length+")",16,y+26,13,C.mut);y+=46;
   m.picks.forEach(function(x,i){var l=layout[i];
     if(i){g.fillStyle="#cfd2d6";g.fillRect(W/2-4,y,8,14);y+=14}
@@ -1381,7 +1401,7 @@ function betImage(b,cb){
     l.ml.forEach(function(s,k){tx(s,x0,ry+k*21,14,C.mut)});ry+=l.ml.length*21+8+14;
     sti(x0+14,ry,x.r);
     l.pl.forEach(function(s,k){var yy=ry+(k-(l.pl.length-1)/2)*21;if(k===0){tx("Your Pick: ",x0+46,yy,15,C.mut);g.font=font(15);var w1=g.measureText("Your Pick: ").width;tx(s.replace(/^Your Pick: /,""),x0+46+w1,yy,15,C.tx,500)}else tx(s,x0+46,yy,15,C.tx,500)});
-    tx(x.odds.toFixed(2),W-30,ry,15,C.tx,700,"right");g.font=font(15,700);var ow=g.measureText(x.odds.toFixed(2)).width;tx("Odds: ",W-30-ow,ry,15,C.mut,400,"right");
+    tx(od(x.odds),W-30,ry,15,C.tx,700,"right");g.font=font(15,700);var ow=g.measureText(od(x.odds)).width;tx("Odds: ",W-30-ow,ry,15,C.mut,400,"right");
     y+=l.h});
   tx("DLS Champions League \u00b7 play money",W/2,H-24,12,C.mut,400,"center");
   cv.toBlob(cb,"image/png");
@@ -1639,7 +1659,7 @@ if((t=e.target.closest("[data-pmx]"))){a=t.getAttribute("data-pmx");px.open[a]=!
 if((t=e.target.closest("[data-ptab]"))){px.tab=t.getAttribute("data-ptab");renderView();return}
 if(e.target.closest("[data-pname]")){var nv=document.getElementById("pname").value.trim().slice(0,16);if(nv){P.name=nv;pSave();lastSync=null;renderView()}return}
 if(e.target.closest("[data-pchg]")){P.name="";pSave();renderView();return}
-if(e.target.closest("[data-preset]")){if(confirm("Reset your balance and bets back to "+KSH(START)+"?")){P.bets=[];P.jp=null;slip=[];pSave();lastSync=null;renderView()}return}
+if(e.target.closest("[data-preset]")){if(confirm("Reset your balance and bets back to "+KSH(START)+"?")){P.bets=[];P.jp=null;P.jph=[];slip=[];pSave();lastSync=null;renderView()}return}
 });
 document.getElementById("bmodal").addEventListener("click",function(e){if(e.target.id==="bmodal"||e.target.closest("[data-bclose]"))closeBet()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeBet()});
