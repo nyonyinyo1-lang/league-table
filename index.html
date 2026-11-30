@@ -912,7 +912,7 @@ function vJackpot(){
   h+=g.map(function(m,i){var v=pk[m.k],pl=played(m.k),r=pl?S.res[m.k]:null,o=pl?jpOut(m):"",dv=fmtShort(S.dates[m.ri]||""),tv=S.times[m.k]||"";
     var bs=["1","X","2"].map(function(x){var c="jbt"+(v===x?" on":"")+(pl&&x===o?" won":"")+(pl&&v===x&&x!==o?" lost":"");
       return "<button class='"+c+"' data-jp='pick' data-k='"+m.k+"' data-v='"+x+"'"+(lock?" disabled":"")+">"+x+"</button>"}).join("");
-    return "<div class='jpr'><div class='jpt'><span>"+(i+1)+". Matchday "+(m.ri+1)+"</span><span>"+(pl?"FT "+(+r[0])+" - "+(+r[1]):esc(dv||"Date TBC")+(tv?", "+esc(tv):""))+"</span></div>"+
+    return "<div class='jpr'><div class='jpt'><span>"+"Game "+(i+1)+"</span><span>"+(pl?"FT "+(+r[0])+" - "+(+r[1]):esc(dv||"Date TBC")+(tv?", "+esc(tv):""))+"</span></div>"+
       "<div class='jpm'><span class='jtm'>"+badge(m.h)+"<b>"+esc(nm(m.h))+"</b></span><span class='jvs'>v</span><span class='jtm r'><b>"+esc(nm(m.a))+"</b>"+badge(m.a)+"</span></div><div class='jbs'>"+bs+"</div></div>"}).join("");
   if(!lock)h+="<div class='row' style='margin:12px 0'><button class='go' data-jp='enter'>Enter jackpot \u00b7 "+jpMoney(JP_STAKE)+"</button><button data-jp='lucky'>\ud83c\udfb2 Lucky dip</button><button data-jp='clear'>Clear</button></div>";
   if(px.jmsg)h+="<div class='smsg'>"+esc(px.jmsg)+"</div>";
@@ -1296,17 +1296,16 @@ var mid=ids[0],f=function(o){var x=info(K,mid,o);return x?x.odds:0};
 h+="<div class='bro'>"+obtn(K,mid,ids[1],abbr(hn),f(ids[1]),true)+obtn(K,mid,ids[2],ids[4]||"Draw",f(ids[2]),true)+obtn(K,mid,ids[3],abbr(an),f(ids[3]),true)+"</div></div>";
 return h+"<button class='brm' data-pmx='"+K+"'>"+(px.open[K]?"Hide markets":"+"+(cat.length-1)+" Markets")+"</button>"+(px.open[K]?mktHTML(K,cat,mid):"")+"</div>"}
 function pmCard(m){var dv=S.dates[m.ri]||"",tv=S.times[m.k]||"";
-return rowHTML(m.k,"Matchday "+(m.ri+1)+(S.legs===2?" \u2022 Leg "+m.lg+" of 2":""),(dv?fmtDM(dv):"TBC")+(tv?", "+tv:""),nm(m.h),nm(m.a),["1x2","1","X","2"],CAT,isOpen(m),false)}
+return rowHTML(m.k,(S.legs===2?"Leg "+m.lg+" of 2":"Match"),(dv?fmtDM(dv):"TBC")+(tv?", "+tv:""),nm(m.h),nm(m.a),["1x2","1","X","2"],CAT,isOpen(m),false)}
 function pairCard(m1,m2){var dv=S.dates[m1.ri]||"";
-return rowHTML("P:"+m1.pk,"Matchday "+(m1.ri+1)+" \u2022 Aggregate",(dv?fmtDM(dv):"TBC")+(played(m1.k)?", leg 1 played":""),nm(m1.h),nm(m1.a),["agg","L","D","U","Level"],PCAT,pOpen(m1,m2),true)}
+return rowHTML("P:"+m1.pk,"Aggregate",(dv?fmtDM(dv):"TBC")+(played(m1.k)?", leg 1 played":""),nm(m1.h),nm(m1.a),["agg","L","D","U","Level"],PCAT,pOpen(m1,m2),true)}
 function pMarkets(){var L=fxList().filter(function(m){return !played(m.k)}),F=FX(),out="",rs=rounds();
 if(!L.length)return "<p class='empty'>No upcoming matches to bet on.</p>";
 rs.forEach(function(_,ri){var ms=L.filter(function(m){return m.ri===ri});if(!ms.length)return;
 if(S.legs!==2){out+=ms.map(pmCard).join("");return}
 var order=[],g={};ms.forEach(function(m){if(!g[m.pk]){g[m.pk]=[];order.push(m.pk)}g[m.pk].push(m)});
 order.forEach(function(pk){var m1=F[pk+"-1"],m2=F[pk+"-2"];
-if(played(m1.k)){var r=S.res[m1.k];out+="<div class='pdone'>Leg 1 played: "+esc(nm(m1.h))+" "+(+r[0])+" - "+(+r[1])+" "+esc(nm(m1.a))+"</div>"}
-out+=g[pk].slice().sort(function(a,b){return a.lg-b.lg}).map(pmCard).join("")+pairCard(m1,m2)})});
+out+=g[pk].slice().sort(function(a,b){return a.lg-b.lg}).map(pmCard).join("")})});
 return out}
 var ST={open:"Open",won:"Won",lost:"Lost",void:"Void"};
 function fmtDT(t){var d=new Date(t),p=function(n){return n<10?"0"+n:""+n};return p(d.getDate())+"/"+p(d.getMonth()+1)+", "+p(d.getHours())+":"+p(d.getMinutes())}
